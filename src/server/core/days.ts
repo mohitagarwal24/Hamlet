@@ -4,16 +4,9 @@ import type { PuzzleRecord } from '../../shared/game/types';
 import { postDayKey, puzzleKey } from './keys';
 import type { Store } from './store';
 
-const DAY_MS = 24 * 60 * 60 * 1000;
+import { dayNumberFor } from '../../shared/days';
 
-/** Day 1 is 2026-11-30 (UTC). Days roll over at 00:00 UTC. */
-export const LAUNCH_DATE_UTC = Date.UTC(2026, 10, 30);
-
-export const dayNumberFor = (now: Date): number =>
-  Math.max(1, Math.floor((now.getTime() - LAUNCH_DATE_UTC) / DAY_MS) + 1);
-
-export const nextDayStartsAt = (now: Date): Date =>
-  new Date((Math.floor(now.getTime() / DAY_MS) + 1) * DAY_MS);
+export { LAUNCH_DATE_UTC, dayNumberFor, nextDayStartsAt } from '../../shared/days';
 
 export const getPuzzleRecord = async (store: Store, day: number): Promise<PuzzleRecord> => {
   const cached = await store.get(puzzleKey(day));

@@ -68,6 +68,7 @@ export default defineConfig([
       '**/build/**',
       'eslint.config.js',
       '**/vite.config.ts',
+      '**/vite.preview.config.ts',
       'devvit.config.ts',
     ],
     languageOptions: {
