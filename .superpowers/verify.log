@@ -1,0 +1,26 @@
+
+> hamlet-daily@0.0.0 test:types
+> tsc --build
+
+
+> hamlet-daily@0.0.0 lint
+> eslint 'src/**/*.{ts,tsx}'
+
+
+> hamlet-daily@0.0.0 test:unit
+> vitest run
+
+
+ RUN  v5.1.2 /home/mohitagarwal_24/hackathons/reddit
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  18:48:01
+   Duration  606ms (transform 53%, import 23%, worker 18%, tests 6%)
+
+
+> hamlet-daily@0.0.0 build
+> vite build
+
+✔ Build complete (4510ms)
