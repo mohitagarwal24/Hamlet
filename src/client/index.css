@@ -60,7 +60,12 @@ body {
 }
 
 .game-layout {
+  --panel-width: min(calc(100vw - 28px), 460px);
   --board-size: min(calc(100vw - 28px), calc(100dvh - 300px), 460px);
+}
+
+.game-layout.is-finished {
+  --board-size: min(calc(100vw - 96px), calc(100dvh - 470px), 340px);
 }
 
 .font-display {

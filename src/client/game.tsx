@@ -6,6 +6,9 @@ import { previewPlacement, scoreBoard } from '../shared/game/score';
 import { TILE_INFO } from '../shared/game/tiles';
 import { isTileKind } from '../shared/game/types';
 import { Board } from './game/Board';
+import { CoachMarks } from './game/CoachMarks';
+import { ResultsSheet } from './game/ResultsSheet';
+import { useResults } from './game/useResults';
 import { boardOf, currentTile, upcoming } from './game/gameState';
 import { RuleChip } from './game/RuleChip';
 import { ScorePill } from './game/ScorePill';
@@ -15,6 +18,7 @@ import { useGame } from './game/useGame';
 export const App = () => {
   const { view, tap, buildSelected, inspect, setInspect } = useGame();
   const s = view.server;
+  const { results, error: resultsError } = useResults(s);
   const cells = useMemo(() => (s ? boardOf(s) : []), [s]);
   const tile = s ? currentTile(s) : null;
   const preview = useMemo(
@@ -36,9 +40,9 @@ export const App = () => {
 
   return (
     <main
-      className="game-layout mx-auto flex h-full max-w-[520px] flex-col items-center justify-center gap-3 overflow-hidden px-[14px] pb-3 pt-3"
+      className={`game-layout ${s.finished ? 'is-finished' : ''} mx-auto flex h-full max-w-[520px] flex-col items-center justify-center gap-3 overflow-hidden px-[14px] pb-3 pt-3`}
     >
-      <header className="flex w-full items-center justify-between" style={{ width: 'var(--board-size)' }}>
+      <header className="flex items-center justify-between" style={{ width: 'var(--panel-width)' }}>
         <div className="flex flex-col">
           <span className="font-display text-2xl font-bold leading-none">Hamlet</span>
           <span className="text-xs font-bold" style={{ color: 'var(--ink-soft)' }}>
@@ -60,7 +64,7 @@ export const App = () => {
         onTap={tap}
       />
 
-      <section className="flex w-full flex-col gap-2" style={{ width: 'var(--board-size)' }}>
+      <section className="flex flex-col gap-2" style={{ width: 'var(--panel-width)' }}>
         {view.error && (
           <p className="rounded-xl px-3 py-2 text-sm font-bold" style={{ background: 'var(--card)', color: 'var(--neg)' }}>
             {view.error}
@@ -77,6 +81,7 @@ export const App = () => {
         ) : null}
         {tile ? (
           <>
+            <CoachMarks selected={view.selected !== null} placed={s.placements.length} />
             <TileTray
               current={tile}
               next={upcoming(s)}
@@ -94,10 +99,12 @@ export const App = () => {
                 : `Build ${TILE_INFO[tile].name} here${preview ? ` (${preview.delta >= 0 ? '+' : '−'}${Math.abs(preview.delta)})` : ''}`}
             </button>
           </>
+        ) : results ? (
+          <ResultsSheet results={results} loggedIn={s.loggedIn} />
         ) : (
-          <div className="card anim-slide-up p-4 text-center">
+          <div className="card p-4 text-center">
             <p className="font-display text-xl font-bold">Your hamlet is complete!</p>
-            <p style={{ color: 'var(--ink-soft)' }}>Final score {s.score}</p>
+            <p style={{ color: 'var(--ink-soft)' }}>{resultsError ?? `Final score ${s.score} · tallying the village…`}</p>
           </div>
         )}
       </section>

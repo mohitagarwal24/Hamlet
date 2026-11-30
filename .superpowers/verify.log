@@ -1,19 +1,5 @@
 
-> hamlet-daily@0.0.0 test:types
-> tsc --build
-
-
-> hamlet-daily@0.0.0 lint
-> eslint 'src/**/*.{ts,tsx}'
-
-
 > hamlet-daily@0.0.0 build
 > vite build
 
-[33m[PLUGIN_TIMINGS] [0mJavaScript callbacks ran for 941ms of this 3.4s build (28%).
-2 callbacks are listed without a time. Their calls overlapped, so the time inside one call includes work from other calls. To find their cost, profile the build with `node --cpu-prof`:
-  - plugin devvit resolveId (63 calls)
-  - plugin vite:build-html transform (2 calls)
-See https://rolldown.rs/reference/InputOptions.checks#bundlertimings for more details.
-
-✔ Build complete (6605ms)
+✔ Build complete (1791ms)
