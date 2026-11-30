@@ -2,7 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { BALANCE } from './balance';
 import { parseBoard } from './board';
 import { RULES, RULE_IDS } from './rulesOfDay';
-import { previewPlacement, scoreBoard } from './score';
+import { placementDelta, previewPlacement, scoreBoard } from './score';
+import { generatePuzzle } from './generate';
+import { greedyPlay } from './mayor';
+import { applyPlacements, emptyCells } from './board';
 import { TILE_INFO } from './tiles';
 import { TILE_KINDS } from './types';
 
@@ -185,5 +188,21 @@ describe('previewPlacement', () => {
     const copy = b.slice();
     previewPlacement(b, 1, 'mill', null);
     expect(b).toEqual(copy);
+  });
+});
+
+describe('placementDelta', () => {
+  it('matches the full preview delta for every empty cell on real boards', () => {
+    for (const day of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]) {
+      const p = generatePuzzle(day);
+      const placements = greedyPlay(p).placements.slice(0, 8);
+      const b = applyPlacements(p, placements);
+      const tile = p.tiles[8] ?? 'cottage';
+      for (const cell of emptyCells(b)) {
+        expect(placementDelta(b, cell, tile, p.rule), `day ${day} cell ${cell}`).toBe(
+          previewPlacement(b, cell, tile, p.rule).delta
+        );
+      }
+    }
   });
 });

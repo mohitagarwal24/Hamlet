@@ -1,5 +1,5 @@
 import { BALANCE } from './balance';
-import { CENTER, SIZE, neighbors } from './grid';
+import { CENTER, NEIGHBORS, SIZE } from './grid';
 import { isTileKind } from './types';
 import type { Board, Cell, RuleId, TileKind } from './types';
 
@@ -17,8 +17,12 @@ const R = BALANCE.rules;
 const cellScore = (b: Board, cell: number, rule: RuleId | null): number => {
   const tile = b[cell] ?? null;
   if (!isTileKind(tile)) return 0;
-  const around: Cell[] = neighbors(cell).map((n) => b[n] ?? null);
-  const count = (kind: Cell): number => around.filter((c) => c === kind).length;
+  const around: Cell[] = (NEIGHBORS[cell] ?? []).map((n) => b[n] ?? null);
+  const count = (kind: Cell): number => {
+    let n = 0;
+    for (const c of around) if (c === kind) n++;
+    return n;
+  };
 
   let points = 0;
   switch (tile) {
@@ -98,4 +102,24 @@ export const previewPlacement = (
     cellDeltas,
     bonusDelta: after.bonus - before.bonus,
   };
+};
+
+/**
+ * Fast score change for placing `tile` at `cell`. Only the cell, its neighbours and the
+ * board bonus can change, so only those are rescored. Mutates nothing.
+ */
+export const placementDelta = (
+  b: Board,
+  cell: number,
+  tile: TileKind,
+  rule: RuleId | null
+): number => {
+  const affected = [cell, ...(NEIGHBORS[cell] ?? [])];
+  let before = boardBonus(b, rule);
+  for (const c of affected) before += cellScore(b, c, rule);
+  const next = b.slice();
+  next[cell] = tile;
+  let after = boardBonus(next, rule);
+  for (const c of affected) after += cellScore(next, c, rule);
+  return after - before;
 };
