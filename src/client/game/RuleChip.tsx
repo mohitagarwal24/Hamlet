@@ -1,0 +1,52 @@
+import { useState } from 'react';
+import { RULES } from '../../shared/game/rulesOfDay';
+import type { RuleId } from '../../shared/game/types';
+
+export const SunIcon = ({ size = 16 }: { size?: number }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
+    <circle cx="12" cy="12" r="5" fill="var(--gold)" />
+    <g stroke="var(--gold)" strokeWidth="2.2" strokeLinecap="round">
+      <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1" />
+    </g>
+  </svg>
+);
+
+export const InfoIcon = ({ size = 15 }: { size?: number }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
+    <circle cx="12" cy="12" r="10" fill="none" stroke="var(--ink-soft)" strokeWidth="2" />
+    <path d="M12 11v6" stroke="var(--ink-soft)" strokeWidth="2.4" strokeLinecap="round" />
+    <circle cx="12" cy="7.5" r="1.4" fill="var(--ink-soft)" />
+  </svg>
+);
+
+export const RuleChip = ({ rule }: { rule: RuleId }) => {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="relative">
+      <button
+        type="button"
+        className="flex min-h-[36px] items-center gap-1.5 rounded-full px-3 text-sm font-bold"
+        style={{ background: 'var(--card)', border: '1.5px solid var(--line)' }}
+        aria-expanded={open}
+        onClick={() => setOpen((o) => !o)}
+      >
+        <SunIcon />
+        {RULES[rule].name}
+        <InfoIcon />
+      </button>
+      {open && (
+        <div
+          className="card anim-pop absolute left-1/2 top-[44px] z-30 w-[240px] -translate-x-1/2 p-3 text-sm"
+          role="dialog"
+          aria-label="Rule of the day"
+        >
+          <p className="font-display text-base font-bold">Rule of the day</p>
+          <p className="mt-1">{RULES[rule].description}</p>
+          <p className="mt-2 text-xs" style={{ color: 'var(--ink-soft)' }}>
+            A new rule every day. Same plot and tiles for everyone.
+          </p>
+        </div>
+      )}
+    </div>
+  );
+};

@@ -8,3 +8,9 @@
   ➜  Local:   http://localhost:5173/
   ➜  Network: use --host to expose
 7:09:43 PM [vite] (client) [optimizer] bundling dependencies...
+7:12:55 PM [vite] (client) hmr update /index.css
+7:13:46 PM [vite] (client) hmr update /game.tsx, /index.css
+7:14:20 PM [vite] (client) hmr update /game.tsx, /index.css
+7:14:20 PM [vite] (client) hmr update /index.css
+7:15:16 PM [vite] (client) hmr update /game/RuleChip.tsx, /index.css
+7:15:16 PM [vite] (client) hmr update /game.tsx, /index.css
