@@ -21,6 +21,10 @@ const comparePlacements = (a: number[], b: number[]): number => {
   return 0;
 };
 
+/** Tie-break by placement order without allocating: parent placements first, then the new cell. */
+const compareCandidates = (a: Candidate, b: Candidate): number =>
+  comparePlacements(a.parent.placements, b.parent.placements) || a.cell - b.cell;
+
 /** Beam search over the full known tile sequence: "the Mayor's town". */
 export const solveMayor = (p: Puzzle, beamWidth: number = BALANCE.mayorBeamWidth): PlayResult => {
   const start = initialBoard(p);
@@ -37,11 +41,7 @@ export const solveMayor = (p: Puzzle, beamWidth: number = BALANCE.mayorBeamWidth
       }
     }
     beam = [...next.values()]
-      .sort(
-        (a, b) =>
-          b.score - a.score ||
-          comparePlacements([...a.parent.placements, a.cell], [...b.parent.placements, b.cell])
-      )
+      .sort((a, b) => b.score - a.score || compareCandidates(a, b))
       .slice(0, beamWidth)
       .map((c) => {
         const board = c.parent.board.slice();

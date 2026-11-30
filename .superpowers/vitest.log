@@ -2,11 +2,8 @@
  RUN  v5.1.2 /home/mohitagarwal_24/hackathons/reddit
 
 
- Test Files  18 passed (18)
-      Tests  126 passed (126)
-   Start at  19:28:29
-   Duration  8.96s (tests 90%, import 5%, transform 4%, worker 2%)
-
-    Isolate  18 workers spawned · ~550ms startup each (spawn + environment, per file)
-             at least ~1.43s faster with isolate: false — reuses workers across files instead of one per file
+ Test Files  19 passed (19)
+      Tests  131 passed (131)
+   Start at  19:31:04
+   Duration  29.57s (import 51%, tests 46%, transform 2%, worker 1%)
 
