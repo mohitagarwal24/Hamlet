@@ -1,4 +1,6 @@
 import type {
+  ClaimRequest,
+  ClaimResponse,
   GameStateResponse,
   PlaceRequest,
   PlaceResponse,
@@ -15,6 +17,7 @@ export type HamletApi = {
   previewResults(r: PreviewResultsRequest): Promise<ResultsResponse>;
   getSplash(): Promise<SplashResponse>;
   share(): Promise<ShareResponse>;
+  claim(r: ClaimRequest): Promise<ClaimResponse>;
 };
 
 const request = async <T>(path: string, body?: unknown): Promise<T> => {
@@ -34,5 +37,6 @@ export const httpApi: HamletApi = {
   getResults: () => request<ResultsResponse>('/api/results'),
   previewResults: (r) => request<ResultsResponse>('/api/results/preview', r),
   getSplash: () => request<SplashResponse>('/api/splash'),
-  share: async () => ({ ok: false, reason: 'not_finished' }),
+  share: () => request<ShareResponse>('/api/share', {}),
+  claim: (r) => request<ClaimResponse>('/api/claim', r),
 };

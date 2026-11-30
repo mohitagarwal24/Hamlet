@@ -66,3 +66,7 @@ export type SplashResponse = {
 };
 
 export type ErrorResponse = { status: 'error'; message: string };
+
+/** A town finished while logged out, submitted after logging in. */
+export type ClaimRequest = { placements: number[] };
+export type ClaimResponse = { ok: boolean; state: GameStateResponse };

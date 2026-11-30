@@ -14,6 +14,7 @@
   --accent: #c8553d;
   --accent-ink: #fffaf0;
   --gold: #d99a1e;
+  --gold-ink: #8a5d00;
   --pos: #2e7d46;
   --neg: #b83a32;
   --chip-ink: #ffffff;
@@ -38,6 +39,7 @@
     --accent: #f08a68;
     --accent-ink: #1b241f;
     --gold: #f0b53a;
+    --gold-ink: #f0b53a;
     --pos: #6fd08c;
     --neg: #ff8a7f;
     --chip-ink: #10170f;
@@ -61,13 +63,16 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* Full-screen game: centred, but scrolls instead of clipping on very short screens. */
 .game-layout {
+  justify-content: safe center;
+  overflow-y: auto;
   --panel-width: min(calc(100vw - 28px), 460px);
   --board-size: min(calc(100vw - 28px), calc(100dvh - 300px), 460px);
 }
 
 .game-layout.is-finished {
-  --board-size: min(calc(100vw - 96px), calc(100dvh - 470px), 340px);
+  --board-size: max(170px, min(calc(100vw - 96px), calc(100dvh - 480px), 340px));
 }
 
 .font-display {

@@ -2,31 +2,119 @@ import '@fontsource-variable/fraunces';
 import '@fontsource-variable/nunito';
 import './index.css';
 
-import { StrictMode, useMemo } from 'react';
+import { StrictMode, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { previewPlacement, scoreBoard } from '../shared/game/score';
-import { TILE_INFO } from '../shared/game/tiles';
-import { isTileKind } from '../shared/game/types';
-import { Board } from './game/Board';
-import { CoachMarks } from './game/CoachMarks';
+import type { GameStateResponse, ResultsResponse } from '../shared/api';
+import { FreeBuild } from './game/FreeBuild';
+import { savePendingTown } from './game/pendingTown';
+import { PlayScreen } from './game/PlayScreen';
 import { ResultsSheet } from './game/ResultsSheet';
-import { useResults } from './game/useResults';
-import { boardOf, currentTile, upcoming } from './game/gameState';
-import { RuleChip } from './game/RuleChip';
-import { ScorePill } from './game/ScorePill';
-import { TileTray } from './game/TileTray';
+import { TopTowns } from './game/TopTowns';
 import { useGame } from './game/useGame';
+import { useResults } from './game/useResults';
+import { api } from './lib/api';
+import { showLoginPrompt, showToast } from './lib/platform';
+
+const SHARE_COPY: Record<'already_shared' | 'not_finished' | 'logged_out', string> = {
+  already_shared: 'You already posted today’s town.',
+  not_finished: 'Finish your town first.',
+  logged_out: 'Log in to post your town.',
+};
+
+const ResultsActions = ({
+  s,
+  onTopTowns,
+  onFreeBuild,
+}: {
+  s: GameStateResponse;
+  onTopTowns: () => void;
+  onFreeBuild: () => void;
+}) => {
+  const [sharing, setSharing] = useState<'idle' | 'busy' | 'done'>('idle');
+
+  const share = async () => {
+    setSharing('busy');
+    try {
+      const res = await api.share();
+      if (res.ok) {
+        showToast('Posted your town to the comments');
+        setSharing('done');
+      } else {
+        showToast(SHARE_COPY[res.reason]);
+        setSharing(res.reason === 'already_shared' ? 'done' : 'idle');
+      }
+    } catch {
+      showToast('Couldn’t post right now. Try again in a moment.');
+      setSharing('idle');
+    }
+  };
+
+  const login = () => {
+    try {
+      savePendingTown(localStorage, s.day, s.placements);
+    } catch {
+      // storage unavailable: the player can still log in, the practice town just isn't kept
+    }
+    showLoginPrompt();
+  };
+
+  return (
+    <div className="flex flex-col gap-2">
+      {s.loggedIn ? (
+        <button type="button" className="btn-primary w-full" disabled={sharing !== 'idle'} onClick={() => void share()}>
+          {sharing === 'done' ? 'Posted to the comments' : sharing === 'busy' ? 'Posting…' : 'Post my town'}
+        </button>
+      ) : (
+        <button type="button" className="btn-primary w-full" onClick={login}>
+          Log in to save your score and streak
+        </button>
+      )}
+      <div className="flex gap-2">
+        <button type="button" className="btn-quiet flex-1" onClick={onTopTowns}>
+          Top towns
+        </button>
+        <button type="button" className="btn-quiet flex-1" onClick={onFreeBuild}>
+          Free build
+        </button>
+      </div>
+    </div>
+  );
+};
+
+const FinishedPanel = ({
+  s,
+  results,
+  error,
+  onTopTowns,
+  onFreeBuild,
+}: {
+  s: GameStateResponse;
+  results: ResultsResponse | null;
+  error: string | null;
+  onTopTowns: () => void;
+  onFreeBuild: () => void;
+}) =>
+  results ? (
+    <ResultsSheet
+      results={results}
+      loggedIn={s.loggedIn}
+      actions={<ResultsActions s={s} onTopTowns={onTopTowns} onFreeBuild={onFreeBuild} />}
+    />
+  ) : (
+    <div className="card p-4 text-center">
+      <p className="font-display text-xl font-bold">Your hamlet is complete!</p>
+      <p style={{ color: 'var(--ink-soft)' }}>{error ?? `Final score ${s.score} · tallying the village…`}</p>
+    </div>
+  );
 
 export const App = () => {
   const { view, tap, buildSelected, inspect, setInspect } = useGame();
   const s = view.server;
-  const { results, error: resultsError } = useResults(s);
-  const cells = useMemo(() => (s ? boardOf(s) : []), [s]);
-  const tile = s ? currentTile(s) : null;
-  const preview = useMemo(
-    () => (s && tile && view.selected !== null ? previewPlacement(cells, view.selected, tile, s.rule) : null),
-    [s, tile, view.selected, cells]
-  );
+  const { results, error } = useResults(s);
+  const [mode, setMode] = useState<'daily' | 'free'>('daily');
+  const [showTop, setShowTop] = useState(false);
+
+  if (mode === 'free') return <FreeBuild onExit={() => setMode('daily')} />;
 
   if (!s) {
     return (
@@ -37,80 +125,29 @@ export const App = () => {
     );
   }
 
-  const inspected = inspect !== null ? cells[inspect] : null;
-  const inspectedPoints = inspect !== null ? (scoreBoard(cells, s.rule).perCell[inspect] ?? 0) : 0;
-
   return (
-    <main
-      className={`game-layout ${s.finished ? 'is-finished' : ''} mx-auto flex h-full max-w-[520px] flex-col items-center justify-center gap-3 overflow-hidden px-[14px] pb-3 pt-3`}
-    >
-      <header className="flex items-center justify-between" style={{ width: 'var(--panel-width)' }}>
-        <div className="flex flex-col">
-          <span className="font-display text-2xl font-bold leading-none">Hamlet</span>
-          <span className="text-xs font-bold" style={{ color: 'var(--ink-soft)' }}>
-            Day {s.day}
-            {!s.loggedIn && ' · practice (not saved)'}
-          </span>
-        </div>
-        <RuleChip rule={s.rule} />
-        <ScorePill score={s.score} delta={preview?.delta ?? null} />
-      </header>
-
-      <Board
-        cells={cells}
-        selected={view.selected}
-        ghost={tile}
-        preview={preview}
-        lastPlaced={view.lastPlaced}
-        highlight={inspect}
+    <>
+      <PlayScreen
+        s={s}
+        view={view}
+        subtitle={`Day ${s.day}${s.loggedIn ? '' : ' · practice (not saved)'}`}
+        inspect={inspect}
+        onInspect={setInspect}
         onTap={tap}
+        onBuild={buildSelected}
+        coach
+        finishedPanel={
+          <FinishedPanel
+            s={s}
+            results={results}
+            error={error}
+            onTopTowns={() => setShowTop(true)}
+            onFreeBuild={() => setMode('free')}
+          />
+        }
       />
-
-      <section className="flex flex-col gap-2" style={{ width: 'var(--panel-width)' }}>
-        {view.error && (
-          <p className="rounded-xl px-3 py-2 text-sm font-bold" style={{ background: 'var(--card)', color: 'var(--neg)' }}>
-            {view.error}
-          </p>
-        )}
-        {inspected && isTileKind(inspected) ? (
-          <button type="button" className="card px-3 py-2 text-left text-sm" onClick={() => setInspect(null)}>
-            <span className="font-display font-bold">{TILE_INFO[inspected].name}</span> · scoring{' '}
-            <b>{inspectedPoints}</b> now
-            <span className="block" style={{ color: 'var(--ink-soft)' }}>
-              {TILE_INFO[inspected].rule}
-            </span>
-          </button>
-        ) : null}
-        {tile ? (
-          <>
-            <CoachMarks selected={view.selected !== null} placed={s.placements.length} />
-            <TileTray
-              current={tile}
-              next={upcoming(s)}
-              left={s.totalTiles - s.placements.length}
-              onInspect={() => setInspect(null)}
-            />
-            <button
-              type="button"
-              className="btn-primary w-full"
-              disabled={view.selected === null || view.pending}
-              onClick={buildSelected}
-            >
-              {view.selected === null
-                ? `Tap a square to place the ${TILE_INFO[tile].name}`
-                : `Build ${TILE_INFO[tile].name} here${preview ? ` (${preview.delta >= 0 ? '+' : '−'}${Math.abs(preview.delta)})` : ''}`}
-            </button>
-          </>
-        ) : results ? (
-          <ResultsSheet results={results} loggedIn={s.loggedIn} />
-        ) : (
-          <div className="card p-4 text-center">
-            <p className="font-display text-xl font-bold">Your hamlet is complete!</p>
-            <p style={{ color: 'var(--ink-soft)' }}>{resultsError ?? `Final score ${s.score} · tallying the village…`}</p>
-          </div>
-        )}
-      </section>
-    </main>
+      {showTop && results && <TopTowns s={s} results={results} onClose={() => setShowTop(false)} />}
+    </>
   );
 };
 

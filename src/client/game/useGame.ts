@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react';
 import { api } from '../lib/api';
+import { clearPendingTown, readPendingTown } from './pendingTown';
 import { INITIAL_VIEW, gameReducer, localPlace, onCellTap } from './gameState';
 import type { GameView } from './gameState';
 
@@ -14,7 +15,14 @@ export const useGame = () => {
 
   const load = useCallback(async () => {
     try {
-      dispatch({ type: 'loaded', state: await api.getState() });
+      let state = await api.getState();
+      // A town finished while logged out is saved once the player has logged in.
+      const pending = state.loggedIn && state.placements.length === 0 ? readPendingTown(localStorage, state.day) : null;
+      if (pending) {
+        state = (await api.claim({ placements: pending })).state;
+        clearPendingTown(localStorage, state.day);
+      }
+      dispatch({ type: 'loaded', state });
     } catch {
       dispatch({ type: 'networkError', message: 'Could not load today’s hamlet. Pull to refresh or try again soon.' });
     }

@@ -53,3 +53,23 @@ export const placeTile = async (
   await saveRun(store, userId, next);
   return { ok: true, run: next, justFinished: finished };
 };
+
+/** Saves a finished town played while logged out, once, if valid and complete. */
+export const claimRun = async (
+  store: Store,
+  input: { record: PuzzleRecord; userId: string; username: string; placements: number[] }
+): Promise<{ ok: boolean; run: Run | null }> => {
+  const { record, userId, username, placements } = input;
+  const existing = await getRun(store, record.day, userId);
+  if (existing) return { ok: false, run: existing };
+  if (placements.length !== record.tiles.length) return { ok: false, run: null };
+  let score: number;
+  try {
+    score = scoreBoard(applyPlacements(record, placements), record.rule).total;
+  } catch {
+    return { ok: false, run: null };
+  }
+  const run: Run = { day: record.day, placements, finished: true, score, username };
+  await saveRun(store, userId, run);
+  return { ok: true, run };
+};

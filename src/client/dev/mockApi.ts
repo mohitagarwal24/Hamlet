@@ -112,4 +112,12 @@ export const httpApi: HamletApi = {
       todayPostId: params.get('old') === '1' ? 't3_today' : null,
     }),
   share: () => delay({ ok: true }),
+  claim: ({ placements: p }) => {
+    if (placements.length === 0) {
+      placements = p;
+      localStorage.setItem(storageKey, JSON.stringify(placements));
+      return delay({ ok: true, state: state() });
+    }
+    return delay({ ok: false, state: state() });
+  },
 };

@@ -25,3 +25,12 @@
 7:22:16 PM [vite] (client) hmr update /index.css
 7:22:16 PM [vite] (client) hmr update /game/Board.tsx, /index.css
 7:22:16 PM [vite] (client) hmr update /game/ScorePill.tsx, /index.css
+7:24:38 PM [vite] (client) hmr update /index.css
+7:24:38 PM [vite] (client) hmr update /index.css, /game.tsx, /splash/Splash.tsx
+7:26:28 PM [vite] (client) hmr update /game.tsx, /index.css
+7:26:28 PM [vite] (client) hmr update /game.tsx, /index.css
+7:27:03 PM [vite] (client) hmr update /game.tsx, /index.css
+7:27:36 PM [vite] (client) hmr update /game/PlayScreen.tsx, /index.css
+7:27:36 PM [vite] (client) hmr update /index.css
+7:27:51 PM [vite] (client) hmr update /index.css
+7:27:51 PM [vite] (client) hmr update /game/TopTowns.tsx, /index.css

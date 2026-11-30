@@ -2,20 +2,27 @@ import { Hono } from 'hono';
 import type { Context as HonoContext } from 'hono';
 import { context, reddit } from '@devvit/web/server';
 import type {
+  ClaimRequest,
+  ClaimResponse,
   ErrorResponse,
   GameStateResponse,
   PlaceRequest,
   PlaceResponse,
   PreviewResultsRequest,
   ResultsResponse,
+  ShareResponse,
   SplashResponse,
 } from '../../shared/api';
+import { medalFor } from '../../shared/game/medals';
+import { RULES } from '../../shared/game/rulesOfDay';
+import { shareText } from '../../shared/game/share';
 import { applyPlacements } from '../../shared/game/board';
 import { scoreBoard } from '../../shared/game/score';
 import type { PuzzleRecord } from '../../shared/game/types';
 import { getPuzzleRecord, resolveDayForPost } from '../core/days';
 import { buildResults, finishRun } from '../core/leaderboard';
-import { getRun, placeTile } from '../core/runs';
+import { claimRun, getRun, placeTile } from '../core/runs';
+import { sharedKey } from '../core/keys';
 import type { Run } from '../core/runs';
 import { buildGameState, buildSplash } from '../core/state';
 import { appStore as store } from '../core/store';
@@ -134,5 +141,57 @@ api.get('/splash', async (c) => {
   } catch (error) {
     console.error('GET /api/splash failed', error);
     return fail(c, 500, 'Could not load today’s hamlet');
+  }
+});
+
+api.post('/share', async (c) => {
+  try {
+    const now = new Date();
+    const postId = context.postId;
+    const record = await recordForPost(now);
+    if (!record || !postId) return fail(c, 400, 'postId missing from context');
+    const { userId, username } = await currentUser();
+    if (!userId) return c.json<ShareResponse>({ ok: false, reason: 'logged_out' });
+    const run = await getRun(store, record.day, userId);
+    if (!run?.finished) return c.json<ShareResponse>({ ok: false, reason: 'not_finished' });
+    const won = await store.set(sharedKey(record.day, userId), '1', { nx: true });
+    if (!won) return c.json<ShareResponse>({ ok: false, reason: 'already_shared' });
+    const text = shareText({
+      username: username ?? run.username,
+      day: record.day,
+      score: run.score,
+      medal: medalFor(run.score, record.mayor.score),
+      board: applyPlacements(record, run.placements),
+      ruleName: RULES[record.rule].name,
+    });
+    try {
+      await reddit.submitComment({ id: postId, text, runAs: 'USER' });
+    } catch (error) {
+      await store.del(sharedKey(record.day, userId));
+      throw error;
+    }
+    return c.json<ShareResponse>({ ok: true });
+  } catch (error) {
+    console.error('POST /api/share failed', error);
+    return fail(c, 500, 'Could not post your town');
+  }
+});
+
+api.post('/claim', async (c) => {
+  try {
+    const now = new Date();
+    const record = await recordForPost(now);
+    if (!record) return fail(c, 400, 'postId missing from context');
+    const { userId, username } = await currentUser();
+    if (!userId) return fail(c, 400, 'Log in to save your town');
+    const body = await c.req.json<Partial<ClaimRequest>>();
+    const placements = Array.isArray(body.placements) ? body.placements.filter(isCell) : [];
+    const claimed = await claimRun(store, { record, userId, username: username ?? 'villager', placements });
+    if (claimed.ok && claimed.run) await finishRun(store, { record, run: claimed.run, userId, now });
+    const state = await buildGameState(store, { record, userId, username, now });
+    return c.json<ClaimResponse>({ ok: claimed.ok, state });
+  } catch (error) {
+    console.error('POST /api/claim failed', error);
+    return fail(c, 500, 'Could not save your town');
   }
 });
