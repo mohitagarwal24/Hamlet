@@ -1,4 +1,4 @@
-import type { Medal, TileKind } from './game/types';
+import type { Medal, Puzzle, RuleId, TileKind } from './game/types';
 // Request and response types shared by the Hamlet client and server.
 
 
@@ -23,3 +23,46 @@ export type ResultsResponse = {
   tiles: TileKind[];
   nextDayStartsAt: string;
 };
+
+export type GameStateResponse = {
+  day: number;
+  isToday: boolean;
+  loggedIn: boolean;
+  username: string | null;
+  terrain: Puzzle['terrain'];
+  rule: RuleId;
+  totalTiles: number;
+  placements: number[];
+  /** tiles[0 .. placements + 3): the current tile and the next two. All tiles when logged out or finished. */
+  revealed: TileKind[];
+  score: number;
+  finished: boolean;
+  streak: number;
+  playersToday: number;
+};
+
+export type PlaceRequest = { cell: number; turn: number };
+
+export type PlaceResponse =
+  | { ok: true; state: GameStateResponse }
+  | { ok: false; reason: PlaceFailure; state: GameStateResponse };
+
+/** Logged-out results: scored and compared, never stored. */
+export type PreviewResultsRequest = { placements: number[] };
+
+export type ShareResponse =
+  | { ok: true }
+  | { ok: false; reason: 'already_shared' | 'not_finished' | 'logged_out' };
+
+export type SplashResponse = {
+  day: number;
+  isToday: boolean;
+  rule: RuleId;
+  terrain: Puzzle['terrain'];
+  playersToday: number;
+  played: { score: number; medal: Medal } | null;
+  streak: number;
+  todayPostId: string | null;
+};
+
+export type ErrorResponse = { status: 'error'; message: string };
