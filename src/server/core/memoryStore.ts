@@ -23,6 +23,13 @@ export const createMemoryStore = (): Store => {
     async exists(...keys) {
       return keys.filter((k) => strings.has(k) || hashes.has(k) || zsets.has(k)).length;
     },
+    async del(...keys) {
+      for (const k of keys) {
+        strings.delete(k);
+        hashes.delete(k);
+        zsets.delete(k);
+      }
+    },
     async hGetAll(key) {
       return Object.fromEntries(hashes.get(key) ?? new Map<string, string>());
     },

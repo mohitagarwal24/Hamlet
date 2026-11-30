@@ -5,6 +5,7 @@ export type Store = {
   get(key: string): Promise<string | undefined>;
   set(key: string, value: string, options?: { nx?: boolean }): Promise<string>;
   exists(...keys: string[]): Promise<number>;
+  del(...keys: string[]): Promise<void>;
   hGetAll(key: string): Promise<Record<string, string>>;
   hSet(key: string, fieldValues: Record<string, string>): Promise<number>;
   zAdd(key: string, ...members: { member: string; score: number }[]): Promise<number>;
