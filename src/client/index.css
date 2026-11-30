@@ -5,7 +5,7 @@
   --bg-deep: #e8d9b8;
   --card: #fffaf0;
   --ink: #3b2f22;
-  --ink-soft: #7a6a55;
+  --ink-soft: #6b5b47;
   --line: #d9c8a3;
   --board: #7fae5c;
   --board-edge: #5f8a43;
@@ -16,6 +16,7 @@
   --gold: #d99a1e;
   --pos: #2e7d46;
   --neg: #b83a32;
+  --chip-ink: #ffffff;
   --shadow: 0 2px 0 rgba(59, 47, 34, 0.18), 0 8px 24px rgba(59, 47, 34, 0.12);
   --font-display: 'Fraunces Variable', 'Fraunces', Georgia, 'Times New Roman', serif;
   --font-body: 'Nunito Variable', 'Nunito', ui-rounded, system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -34,11 +35,12 @@
     --board-edge: #36552e;
     --plot: #5e8a4f;
     --plot-hi: #6f9c5f;
-    --accent: #e0714f;
+    --accent: #f08a68;
     --accent-ink: #1b241f;
     --gold: #f0b53a;
     --pos: #6fd08c;
     --neg: #ff8a7f;
+    --chip-ink: #10170f;
     --shadow: 0 2px 0 rgba(0, 0, 0, 0.35), 0 8px 24px rgba(0, 0, 0, 0.35);
     color-scheme: dark;
   }

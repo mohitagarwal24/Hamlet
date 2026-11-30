@@ -4,8 +4,8 @@ export const ScorePill = ({ score, delta }: { score: number; delta: number | nul
   <div className="flex items-center gap-1.5">
     {delta !== null && delta !== 0 && (
       <span
-        className="anim-pop rounded-full px-2 text-sm font-extrabold text-white"
-        style={{ background: delta > 0 ? 'var(--pos)' : 'var(--neg)' }}
+        className="anim-pop rounded-full px-2 text-sm font-extrabold "
+        style={{ background: delta > 0 ? 'var(--pos)' : 'var(--neg)', color: 'var(--chip-ink)' }}
       >
         {signed(delta)}
       </span>

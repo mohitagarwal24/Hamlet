@@ -1,3 +1,5 @@
+import '@fontsource-variable/fraunces';
+import '@fontsource-variable/nunito';
 import './index.css';
 
 import { StrictMode, useMemo } from 'react';

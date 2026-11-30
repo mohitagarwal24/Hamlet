@@ -71,8 +71,8 @@ export const Board = ({ cells, selected, ghost, preview, lastPlaced, highlight =
             )}
             {delta !== undefined && (
               <span
-                className="anim-float pointer-events-none absolute -top-2 left-1/2 z-10 -translate-x-1/2 rounded-full px-1.5 text-[13px] font-extrabold leading-5 text-white"
-                style={{ background: delta > 0 ? 'var(--pos)' : 'var(--neg)' }}
+                className="anim-float pointer-events-none absolute -top-2 left-1/2 z-10 -translate-x-1/2 rounded-full px-1.5 text-[13px] font-extrabold leading-5 "
+                style={{ background: delta > 0 ? 'var(--pos)' : 'var(--neg)', color: 'var(--chip-ink)' }}
               >
                 {signed(delta)}
               </span>
