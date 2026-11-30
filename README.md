@@ -1,27 +1,118 @@
-## Devvit React Starter
+# Hamlet
 
-A starter to build web applications on Reddit's developer platform
+**A daily village puzzle for Reddit.** Every day, everyone gets the same small 5×5 plot and the same 15 tiles in the same order. Build your hamlet one tile at a time, then see how your town compares with the community's.
 
-- [Devvit](https://developers.reddit.com/): A way to build and deploy immersive games on Reddit
-- [Vite](https://vite.dev/): For compiling the webView
-- [React](https://react.dev/): For UI
-- [Hono](https://hono.dev/): For backend logic
-- [Tailwind](https://tailwindcss.com/): For styles
-- [TypeScript](https://www.typescriptlang.org/): For type safety
+A run takes about two minutes. You can't undo a placement, so think before you build.
 
-## Getting Started
+## How to play
 
-> Make sure you have Node 22 downloaded on your machine before running!
+1. **Open today's Hamlet post** and tap **Build today's hamlet**.
+2. **Look at your next tile.** The tray shows the tile you place now, the next two tiles, and what the current tile scores.
+3. **Tap a square to preview.** A ghost tile appears, and every tile whose score would change shows its gain or loss (+2, −2).
+4. **Tap the same square again, or press Build, to place it.** There is no undo.
+5. After 15 tiles, see your score, your medal and how you did against everyone who played today.
 
-1. Run `npm create devvit@latest --template=react`
-2. Go through the installation wizard. You will need to create a Reddit account and connect it to Reddit developers
-3. Copy the command on the success page into your terminal
+"Next to" always means sharing an edge (up, down, left or right). Diagonals never count. **Rocks** and the **Pond** are already on the plot; you can't build on them.
 
-## Commands
+### Tiles
 
-- `npm run dev`: Starts a development server where you can develop your application live on Reddit.
-- `npm run build`: Builds your client and server projects
-- `npm run deploy`: Uploads a new version of your app
-- `npm run launch`: Publishes your app for review
-- `npm run login`: Logs your CLI into Reddit
-- `npm run type-check`: Type checks, lints, and prettifies your app
+| Tile | Scores |
+|---|---|
+| **Cottage** | +2 for each Tree next to it. −2 for each Mill next to it. |
+| **Tree** | +1 for each Tree next to it. |
+| **Field** | +3 if next to a Mill. |
+| **Mill** | +2 for each Field next to it. |
+| **Well** | +2 for each Cottage next to it. |
+| **Market** | +2 for each different kind of tile next to it. |
+
+Each tile's score is recalculated whenever its neighbours change, so a placement can raise or lower tiles that are already on the board.
+
+### Rule of the day
+
+Each day brings one twist that changes the best strategy:
+
+- **Market Day:** Markets score double.
+- **Spring Bloom:** Trees +1 for each Cottage next to them.
+- **Harvest:** Every Field +2.
+- **Drought:** Wells score double.
+- **Quiet Hours:** Mills don't bother Cottages.
+- **Fishing Day:** Cottages next to the Pond +3.
+- **Close-knit:** Cottages +1 for each Cottage next to them.
+- **Old Forest:** Trees with no Cottage next to them +2.
+- **Lantern Night:** +5 for each completely filled row.
+- **Crossroads:** The centre tile scores double.
+- **Woodcutters:** Mills +1 for each Tree next to them.
+- **Pilgrims:** Markets next to a Well +4.
+
+### Medals and the Mayor
+
+When each day's puzzle is made, the game plays it in advance to find a very strong town: **the Mayor's town**. Your medal depends on how close you get to the Mayor's score:
+
+| Medal | Share of the Mayor's score |
+|---|---|
+| Bronze | 50% |
+| Silver | 70% |
+| Gold | 85% |
+| Out-built the Mayor! | 100% or more |
+
+This means every day has a real target, even if you're the first person to play.
+
+## Community features
+
+- **One shared puzzle a day.** A new Hamlet post appears automatically every day at 00:00 UTC.
+- **Results compared with everyone who played today:** your percentile, a chart of all scores, and your rank.
+- **Top towns:** look at the three best towns of the day and the Mayor's town.
+- **Post my town:** one tap posts a Wordle-style emoji grid of your town to the comments.
+- **Streaks:** play on consecutive days to build one.
+- **Logged-out players can play.** If they log in after finishing, their town is saved.
+- **Free build:** unscored practice on a random plot after you finish the daily.
+
+## Fair play
+
+- Each account gets one scored run per day.
+- Every placement is saved on the server as it happens. Leaving and coming back resumes your town, and restarting isn't possible.
+- The server only ever reveals the current tile and the next two.
+- The server re-scores every finished town itself, so the leaderboard can't be faked.
+
+---
+
+## For developers
+
+Built on [Devvit Web](https://developers.reddit.com/docs) from Reddit's React template: React 19, Tailwind 4, Vite and a Hono server, with storage in Devvit Redis.
+
+```
+src/shared/game/   game engine, used by the client, the server and the simulation:
+                   board, scoring, daily generator, Mayor beam search, medals, share text
+src/server/core/   runs, streaks, leaderboard, daily posts (behind a small Store interface)
+src/server/routes/ /api/* endpoints, scheduler (daily post), moderator menu, install trigger
+src/client/        splash.html (inline feed preview) and game.html (full-screen game)
+scripts/           balance simulation and Playwright screenshot helper
+```
+
+### Commands
+
+| Command | What it does |
+|---|---|
+| `npm run test:unit` | All unit tests (Vitest), including the balance acceptance test |
+| `npx tsx scripts/simulate.ts 1 90` | Score spreads, tile shares and rule balance over 90 days |
+| `npm run preview:local` | Runs the game in a normal browser with a mock server and fake community scores, at `http://localhost:5173/game.html` and `/splash.html` |
+| `npm run test:types && npm run lint` | Type check and lint |
+| `npm run login` | Log in to Devvit (once) |
+| `npm run deploy` | Type check, lint and `devvit upload` |
+| `npm run dev` | `devvit playtest` on your test subreddit |
+
+`preview:local` accepts these query parameters:
+- `?reset=1` starts a fresh run.
+- `?finished=1` shows a finished town.
+- `?loggedOut=1` plays logged out.
+- `?old=1` shows the feed preview for an old post.
+
+### Tuning
+
+Every number in the game is in `src/shared/game/balance.ts`. The simulation test in `scripts/simulate.test.ts` checks these targets over 90 days:
+
+- A naive player averages 35–60 points.
+- The Mayor scores at least 25% more than a naive player.
+- A naive player usually lands bronze or silver.
+- No single tile kind provides more than 40% of the Mayor's points.
+- No rule of the day moves the Mayor's average by more than 25%.
