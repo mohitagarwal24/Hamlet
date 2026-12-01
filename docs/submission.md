@@ -39,7 +39,7 @@ After building, you get one results card: your score and medal, the percentile o
 - **Built around the community, not about Reddit.** Every result is compared with the people who played the same plot today, and the top towns invite comparison and discussion.
 - **The comment thread becomes a gallery.** "Post my town" shares a readable emoji grid of your village, so the daily post fills with towns to compare and argue about.
 - **Native daily rhythm.** A scheduled job creates a new post every day at 00:00 UTC. Old posts stay playable, and their feed preview points to today's hamlet.
-- **Open to everyone.** Logged-out visitors can play a practice run. If they log in afterwards, their finished town is saved.
+- **Open to everyone.** Logged-out visitors can play a practice run. If they log in afterwards, their finished town is saved to their streak (unranked, to keep the leaderboard fair).
 
 ## How we built it
 
@@ -52,7 +52,7 @@ After building, you get one results card: your score and medal, the percentile o
 - **Daily content is generated, not hand-written.** The plot, tile order and rule are all generated from the day number, so the game never runs out of puzzles.
 - **Balance by simulation.** A script plays 90 generated days with a naive bot and the Mayor. Automated tests check that scores fall in a good range, that skill matters (the Mayor beats the naive bot by 39%), and that no tile or rule dominates.
 - **Custom art.** Every tile is a hand-built SVG in a warm "storybook diorama" style, with bundled fonts, full light and dark mode, and reduced-motion support.
-- 131 automated tests, plus a local browser preview with a mock server for fast iteration on the UI.
+- 155 automated tests, plus a local browser preview with a mock server for fast iteration on the UI.
 
 ## Challenges
 

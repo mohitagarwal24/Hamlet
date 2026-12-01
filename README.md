@@ -64,14 +64,15 @@ This means every day has a real target, even if you're the first person to play.
 - **Top towns:** look at the three best towns of the day and the Mayor's town.
 - **Post my town:** one tap posts a Wordle-style emoji grid of your town to the comments.
 - **Streaks:** play on consecutive days to build one.
-- **Logged-out players can play.** If they log in after finishing, their town is saved.
+- **Logged-out players can play** a practice run. If they log in after finishing, their town is saved and counts for their streak, but it isn't ranked (they could see the whole tile sequence).
 - **Free build:** unscored practice on a random plot after you finish the daily.
 
 ## Fair play
 
 - Each account gets one scored run per day.
 - Every placement is saved on the server as it happens. Leaving and coming back resumes your town, and restarting isn't possible.
-- The server only ever reveals the current tile and the next two.
+- For logged-in players, the server only ever reveals the current tile and the next two.
+- Logged-out practice results never show the Mayor's town or other players' towns.
 - The server re-scores every finished town itself, so the leaderboard can't be faked.
 
 ---
