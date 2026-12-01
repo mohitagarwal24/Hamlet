@@ -3,6 +3,14 @@ import type { Store } from './store';
 /** Map-backed Store for tests and local preview. */
 export const createMemoryStore = (): Store => {
   const strings = new Map<string, string>();
+  const expiries = new Map<string, number>();
+  const expire = (key: string): void => {
+    const at = expiries.get(key);
+    if (at !== undefined && at <= Date.now()) {
+      strings.delete(key);
+      expiries.delete(key);
+    }
+  };
   const hashes = new Map<string, Map<string, string>>();
   const zsets = new Map<string, Map<string, number>>();
 
@@ -13,11 +21,15 @@ export const createMemoryStore = (): Store => {
 
   return {
     async get(key) {
+      expire(key);
       return strings.get(key);
     },
     async set(key, value, options) {
+      expire(key);
       if (options?.nx && strings.has(key)) return '';
       strings.set(key, value);
+      if (options?.expiration) expiries.set(key, options.expiration.getTime());
+      else expiries.delete(key);
       return 'OK';
     },
     async exists(...keys) {
@@ -26,6 +38,7 @@ export const createMemoryStore = (): Store => {
     async del(...keys) {
       for (const k of keys) {
         strings.delete(k);
+        expiries.delete(k);
         hashes.delete(k);
         zsets.delete(k);
       }

@@ -1,9 +1,10 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { GameStateResponse } from '../../shared/api';
-import { previewPlacement, scoreBoard } from '../../shared/game/score';
+import { previewPlacement } from '../../shared/game/score';
 import { TILE_INFO } from '../../shared/game/tiles';
-import { isTileKind } from '../../shared/game/types';
+import type { TileKind } from '../../shared/game/types';
+import { inspectInfo } from './inspect';
 import { Board } from './Board';
 import { CoachMarks } from './CoachMarks';
 import { boardOf, currentTile, upcoming } from './gameState';
@@ -31,8 +32,16 @@ export const PlayScreen = ({ s, view, subtitle, inspect, onInspect, onTap, onBui
     () => (tile && view.selected !== null ? previewPlacement(cells, view.selected, tile, s.rule) : null),
     [tile, view.selected, cells, s.rule]
   );
-  const inspected = inspect !== null ? (cells[inspect] ?? null) : null;
-  const inspectedPoints = inspect !== null ? (scoreBoard(cells, s.rule).perCell[inspect] ?? 0) : 0;
+  const [queueTile, setQueueTile] = useState<TileKind | null>(null);
+  const info = inspectInfo(
+    inspect !== null ? { kind: 'cell', cell: inspect } : queueTile !== null ? { kind: 'tile', tile: queueTile } : null,
+    cells,
+    s.rule
+  );
+  const clearInspect = () => {
+    setQueueTile(null);
+    onInspect(null);
+  };
 
   return (
     <main
@@ -56,7 +65,10 @@ export const PlayScreen = ({ s, view, subtitle, inspect, onInspect, onTap, onBui
         preview={preview}
         lastPlaced={view.lastPlaced}
         highlight={inspect}
-        onTap={onTap}
+        onTap={(cell) => {
+          setQueueTile(null);
+          onTap(cell);
+        }}
       />
 
       <section className="flex flex-col gap-2" style={{ width: 'var(--panel-width)' }}>
@@ -65,18 +77,34 @@ export const PlayScreen = ({ s, view, subtitle, inspect, onInspect, onTap, onBui
             {view.error}
           </p>
         )}
-        {inspected !== null && isTileKind(inspected) && (
-          <button type="button" className="card px-3 py-2 text-left text-sm" onClick={() => onInspect(null)}>
-            <span className="font-display font-bold">{TILE_INFO[inspected].name}</span> · scoring <b>{inspectedPoints}</b> now
+        {info && (
+          <button type="button" className="card px-3 py-2 text-left text-sm" onClick={clearInspect}>
+            <span className="font-display font-bold">{info.name}</span>
+            {info.points !== null ? (
+              <>
+                {' '}
+                · scoring <b>{info.points}</b> now
+              </>
+            ) : (
+              ' · coming up'
+            )}
             <span className="block" style={{ color: 'var(--ink-soft)' }}>
-              {TILE_INFO[inspected].rule}
+              {info.rule}
             </span>
           </button>
         )}
         {tile ? (
           <>
             {coach && <CoachMarks selected={view.selected !== null} placed={s.placements.length} />}
-            <TileTray current={tile} next={upcoming(s)} left={s.totalTiles - s.placements.length} onInspect={() => onInspect(null)} />
+            <TileTray
+              current={tile}
+              next={upcoming(s)}
+              left={s.totalTiles - s.placements.length}
+              onInspect={(kind) => {
+                onInspect(null);
+                setQueueTile((k) => (k === kind ? null : kind));
+              }}
+            />
             <button type="button" className="btn-primary w-full" disabled={view.selected === null || view.pending} onClick={onBuild}>
               {view.selected === null
                 ? `Tap a square to place the ${TILE_INFO[tile].name}`

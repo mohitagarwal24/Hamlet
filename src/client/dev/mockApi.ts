@@ -99,7 +99,11 @@ export const httpApi: HamletApi = {
   },
   getResults: () => delay(results(currentScore(), true)),
   previewResults: ({ placements: p }) =>
-    delay(results(scoreBoard(applyPlacements(puzzle, p), puzzle.rule).total, false)),
+    delay({
+      ...results(scoreBoard(applyPlacements(puzzle, p), puzzle.rule).total, false),
+      mayorPlacements: [],
+      topTowns: [],
+    }),
   getSplash: (): Promise<SplashResponse> =>
     delay({
       day,

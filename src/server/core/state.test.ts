@@ -22,7 +22,7 @@ beforeEach(async () => {
 const playN = async (n: number) => {
   const cells = emptyCells(initialBoard(record));
   for (let turn = 0; turn < n; turn++) {
-    await placeTile(store, { record, userId: 't2_a', username: 'a', cell: cells[turn] ?? 0, turn });
+    await placeTile(store, { record, userId: 't2_a', username: 'a', cell: cells[turn] ?? 0, turn, now: NOW });
   }
 };
 

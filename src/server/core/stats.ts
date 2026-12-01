@@ -6,9 +6,13 @@ export type Stats = { streak: number; bestStreak: number; lastDay: number; playe
 
 export const ZERO_STATS: Stats = { streak: 0, bestStreak: 0, lastDay: 0, played: 0, golds: 0 };
 
-/** Updates stats for a finished run. Only today's (or, just after midnight, yesterday's) puzzle counts. */
-export const applyStreak = (s: Stats, runDay: number, today: number, medal: Medal): Stats => {
-  if (runDay < today - 1) return s;
+/**
+ * Updates stats for a finished run. Only today's puzzle counts, plus yesterday's when the run was
+ * started yesterday and finished just after midnight. Opening yesterday's post today does not count.
+ */
+export const applyStreak = (s: Stats, runDay: number, today: number, medal: Medal, startedDay: number): Stats => {
+  const counts = runDay === today || (runDay === today - 1 && startedDay === runDay);
+  if (!counts) return s;
   if (runDay <= s.lastDay) return s;
   const streak = runDay === s.lastDay + 1 ? s.streak + 1 : 1;
   return {

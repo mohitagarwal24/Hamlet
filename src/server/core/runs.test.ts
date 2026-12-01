@@ -11,9 +11,10 @@ let store: Store;
 let record: PuzzleRecord;
 let cells: number[];
 const user = { userId: 't2_alice', username: 'alice' };
+const NOW = new Date('2026-12-01T10:00:00Z'); // day 2
 
 const place = (cell: number, turn: number) =>
-  placeTile(store, { record, ...user, cell, turn });
+  placeTile(store, { record, ...user, cell, turn, now: NOW });
 
 beforeEach(async () => {
   store = createMemoryStore();
@@ -30,6 +31,13 @@ describe('placeTile', () => {
     expect(run?.placements).toEqual([cells[0]]);
     expect(run?.finished).toBe(false);
     expect(run?.username).toBe('alice');
+    expect(run?.startedDay).toBe(2);
+  });
+
+  it('keeps the day the run was started', async () => {
+    await place(cells[0] ?? 0, 0);
+    await placeTile(store, { record, ...user, cell: cells[1] ?? 1, turn: 1, now: new Date('2026-12-02T10:00:00Z') });
+    expect((await getRun(store, record.day, user.userId))?.startedDay).toBe(2);
   });
 
   it('rejects terrain, occupied and out-of-range cells without changing the run', async () => {
@@ -84,26 +92,28 @@ describe('claimRun', () => {
   it('saves a complete, valid logged-out town as a finished run', async () => {
     const { claimRun } = await import('./runs');
     const placements = cells.slice(0, record.tiles.length);
-    const r = await claimRun(store, { record, ...user, placements });
+    const r = await claimRun(store, { record, ...user, placements, now: NOW });
     expect(r.ok).toBe(true);
     const run = await getRun(store, record.day, user.userId);
     expect(run?.finished).toBe(true);
     expect(run?.score).toBe(scoreBoard(applyPlacements(record, placements), record.rule).total);
+    expect(run?.unranked).toBe(true);
+    expect(run?.startedDay).toBe(2);
   });
 
   it('refuses when a run already exists', async () => {
     const { claimRun } = await import('./runs');
     await place(cells[0] ?? 0, 0);
-    const r = await claimRun(store, { record, ...user, placements: cells.slice(0, record.tiles.length) });
+    const r = await claimRun(store, { record, ...user, placements: cells.slice(0, record.tiles.length), now: NOW });
     expect(r.ok).toBe(false);
     expect((await getRun(store, record.day, user.userId))?.placements).toHaveLength(1);
   });
 
   it('refuses partial or illegal towns', async () => {
     const { claimRun } = await import('./runs');
-    expect((await claimRun(store, { record, ...user, placements: cells.slice(0, 3) })).ok).toBe(false);
+    expect((await claimRun(store, { record, ...user, placements: cells.slice(0, 3), now: NOW })).ok).toBe(false);
     const illegal = [cells[0] ?? 0, cells[0] ?? 0, ...cells.slice(2, record.tiles.length)];
-    expect((await claimRun(store, { record, ...user, placements: illegal })).ok).toBe(false);
+    expect((await claimRun(store, { record, ...user, placements: illegal, now: NOW })).ok).toBe(false);
     expect(await getRun(store, record.day, user.userId)).toBeNull();
   });
 });

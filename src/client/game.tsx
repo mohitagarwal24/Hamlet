@@ -70,9 +70,11 @@ const ResultsActions = ({
         </button>
       )}
       <div className="flex gap-2">
-        <button type="button" className="btn-quiet flex-1" onClick={onTopTowns}>
-          Top towns
-        </button>
+        {s.loggedIn && (
+          <button type="button" className="btn-quiet flex-1" onClick={onTopTowns}>
+            Top towns
+          </button>
+        )}
         <button type="button" className="btn-quiet flex-1" onClick={onFreeBuild}>
           Free build
         </button>
@@ -108,7 +110,7 @@ const FinishedPanel = ({
   );
 
 export const App = () => {
-  const { view, tap, buildSelected, inspect, setInspect } = useGame();
+  const { view, tap, buildSelected, inspect, setInspect, reload } = useGame();
   const s = view.server;
   const { results, error } = useResults(s);
   const [mode, setMode] = useState<'daily' | 'free'>('daily');
@@ -121,6 +123,11 @@ export const App = () => {
       <main className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center">
         <p className="font-display text-3xl font-bold">Hamlet</p>
         <p style={{ color: 'var(--ink-soft)' }}>{view.error ?? 'Clearing the plot…'}</p>
+        {view.error && (
+          <button type="button" className="btn-primary px-6" onClick={() => void reload()}>
+            Try again
+          </button>
+        )}
       </main>
     );
   }

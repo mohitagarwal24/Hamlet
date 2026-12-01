@@ -1,9 +1,11 @@
 import type { ResultsResponse } from '../../shared/api';
+import { applyPlacements } from '../../shared/game/board';
 import { medalFor } from '../../shared/game/medals';
+import { scoreBoard } from '../../shared/game/score';
 import type { PuzzleRecord } from '../../shared/game/types';
 import { dayNumberFor, nextDayStartsAt } from './days';
 import { scoresKey } from './keys';
-import { getRun } from './runs';
+import { getRun, saveRun } from './runs';
 import type { Run } from './runs';
 import { applyStreak, displayStreak, getStats, saveStats } from './stats';
 import type { Stats } from './stats';
@@ -42,11 +44,28 @@ export const finishRun = async (
   args: { record: PuzzleRecord; run: Run; userId: string; now: Date }
 ): Promise<Stats> => {
   const { record, run, userId, now } = args;
-  await recordScore(store, run.day, userId, run.score);
+  if (!run.unranked) await recordScore(store, run.day, userId, run.score);
   const medal = medalFor(run.score, record.mayor.score);
-  const stats = applyStreak(await getStats(store, userId), run.day, dayNumberFor(now), medal);
+  const stats = applyStreak(await getStats(store, userId), run.day, dayNumberFor(now), medal, run.startedDay ?? run.day);
   await saveStats(store, userId, stats);
   return stats;
+};
+
+/**
+ * Records a finished run's score and streak exactly once. Safe to call on every results load, so a
+ * run whose recording failed earlier heals itself instead of silently missing the leaderboard.
+ */
+export const recordFinishedRun = async (
+  store: Store,
+  args: { record: PuzzleRecord; run: Run; userId: string; now: Date }
+): Promise<Run> => {
+  const stored = await getRun(store, args.run.day, args.userId);
+  if (stored?.recorded) return stored;
+  const run = stored ?? args.run;
+  await finishRun(store, { ...args, run });
+  const recorded: Run = { ...run, recorded: true };
+  await saveRun(store, args.userId, recorded);
+  return recorded;
 };
 
 export const buildResults = async (
@@ -57,7 +76,8 @@ export const buildResults = async (
   const entries = await store.zRange(scoresKey(record.day), 0, -1, { by: 'rank' });
   const ranked = entries.slice().sort((a, b) => b.score - a.score);
   const scores = entries.map((e) => e.score);
-  const withYou = userId === null ? [...scores, run.score] : scores;
+  const listed = userId !== null && entries.some((e) => e.member === userId);
+  const withYou = listed ? scores : [...scores, run.score];
 
   const runs = await Promise.all(ranked.slice(0, 10).map((e) => getRun(store, record.day, e.member)));
   const top = ranked.slice(0, 10).map((e, i) => ({ username: runs[i]?.username ?? 'villager', score: e.score }));
@@ -67,7 +87,6 @@ export const buildResults = async (
     placements: runs[i]?.placements ?? [],
   }));
 
-  const listed = userId !== null && entries.some((e) => e.member === userId);
   const yourRank = listed ? 1 + scores.filter((s) => s > run.score).length : null;
   const today = dayNumberFor(now);
   const stats = userId === null ? null : await getStats(store, userId);
@@ -90,4 +109,30 @@ export const buildResults = async (
     tiles: record.tiles,
     nextDayStartsAt: nextDayStartsAt(now).toISOString(),
   };
+};
+
+export type PreviewResult =
+  | { ok: true; results: ResultsResponse }
+  | { ok: false; reason: 'logged_in' | 'invalid' };
+
+/**
+ * Results for a logged-out practice town: scored and compared, never stored. Other players' towns and
+ * the Mayor's town are withheld, since a logged-out player could replay them and claim the copy.
+ */
+export const buildPreviewResults = async (
+  store: Store,
+  args: { record: PuzzleRecord; userId: string | null; placements: number[]; now: Date }
+): Promise<PreviewResult> => {
+  const { record, userId, placements, now } = args;
+  if (userId !== null) return { ok: false, reason: 'logged_in' };
+  if (placements.length !== record.tiles.length) return { ok: false, reason: 'invalid' };
+  let score: number;
+  try {
+    score = scoreBoard(applyPlacements(record, placements), record.rule).total;
+  } catch {
+    return { ok: false, reason: 'invalid' };
+  }
+  const run: Run = { day: record.day, placements, finished: true, score, username: '' };
+  const results = await buildResults(store, { record, run, userId: null, now });
+  return { ok: true, results: { ...results, mayorPlacements: [], topTowns: [] } };
 };

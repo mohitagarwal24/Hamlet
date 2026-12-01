@@ -7,41 +7,46 @@ const at = (over: Partial<Stats>): Stats => ({ ...ZERO_STATS, ...over });
 
 describe('applyStreak', () => {
   it('starts a streak on the first play', () => {
-    expect(applyStreak(ZERO_STATS, 5, 5, 'silver')).toEqual({
+    expect(applyStreak(ZERO_STATS, 5, 5, 'silver', 5)).toEqual({
       streak: 1, bestStreak: 1, lastDay: 5, played: 1, golds: 0,
     });
   });
 
   it('extends the streak on consecutive days', () => {
-    expect(applyStreak(at({ streak: 3, bestStreak: 3, lastDay: 5, played: 3 }), 6, 6, 'bronze').streak).toBe(4);
+    expect(applyStreak(at({ streak: 3, bestStreak: 3, lastDay: 5, played: 3 }), 6, 6, 'bronze', 6).streak).toBe(4);
   });
 
   it('resets after a gap but keeps the best streak', () => {
-    const s = applyStreak(at({ streak: 4, bestStreak: 4, lastDay: 3, played: 4 }), 6, 6, 'bronze');
+    const s = applyStreak(at({ streak: 4, bestStreak: 4, lastDay: 3, played: 4 }), 6, 6, 'bronze', 6);
     expect(s.streak).toBe(1);
     expect(s.bestStreak).toBe(4);
   });
 
   it('still counts a run finished just after midnight', () => {
-    const s = applyStreak(at({ streak: 2, bestStreak: 2, lastDay: 5, played: 2 }), 6, 7, 'silver');
+    const s = applyStreak(at({ streak: 2, bestStreak: 2, lastDay: 5, played: 2 }), 6, 7, 'silver', 6);
     expect(s.streak).toBe(3);
     expect(s.lastDay).toBe(6);
   });
 
+  it('does not count yesterday’s post when it was started today', () => {
+    const before = at({ streak: 2, bestStreak: 2, lastDay: 5, played: 2 });
+    expect(applyStreak(before, 6, 7, 'silver', 7)).toEqual(before);
+  });
+
   it('ignores older posts', () => {
     const before = at({ streak: 2, bestStreak: 2, lastDay: 5, played: 2 });
-    expect(applyStreak(before, 4, 9, 'gold')).toEqual(before);
+    expect(applyStreak(before, 4, 9, 'gold', 9)).toEqual(before);
   });
 
   it('ignores a second run for the same day', () => {
     const before = at({ streak: 2, bestStreak: 2, lastDay: 6, played: 2 });
-    expect(applyStreak(before, 6, 6, 'gold')).toEqual(before);
+    expect(applyStreak(before, 6, 6, 'gold', 6)).toEqual(before);
   });
 
   it('counts gold and Mayor medals', () => {
-    expect(applyStreak(ZERO_STATS, 1, 1, 'gold').golds).toBe(1);
-    expect(applyStreak(ZERO_STATS, 1, 1, 'mayor').golds).toBe(1);
-    expect(applyStreak(ZERO_STATS, 1, 1, 'silver').golds).toBe(0);
+    expect(applyStreak(ZERO_STATS, 1, 1, 'gold', 1).golds).toBe(1);
+    expect(applyStreak(ZERO_STATS, 1, 1, 'mayor', 1).golds).toBe(1);
+    expect(applyStreak(ZERO_STATS, 1, 1, 'silver', 1).golds).toBe(0);
   });
 });
 

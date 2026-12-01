@@ -2,6 +2,7 @@ import { applyPlacements, isBuildable } from '../../shared/game/board';
 import { scoreBoard } from '../../shared/game/score';
 import type { PuzzleRecord } from '../../shared/game/types';
 import type { PlaceFailure } from '../../shared/api';
+import { dayNumberFor } from '../../shared/days';
 import { runKey } from './keys';
 import type { Store } from './store';
 
@@ -11,6 +12,12 @@ export type Run = {
   finished: boolean;
   score: number;
   username: string;
+  /** Day number when the first tile was placed; decides whether a late finish still counts for the streak. */
+  startedDay?: number;
+  /** Score and streak have been recorded (finishRun completed). */
+  recorded?: boolean;
+  /** Claimed from a logged-out practice run: counts for the streak, never ranked. */
+  unranked?: boolean;
 };
 
 export type PlaceResult =
@@ -30,11 +37,18 @@ export const saveRun = async (store: Store, userId: string, run: Run): Promise<v
 
 export const placeTile = async (
   store: Store,
-  input: { record: PuzzleRecord; userId: string; username: string; cell: number; turn: number }
+  input: { record: PuzzleRecord; userId: string; username: string; cell: number; turn: number; now: Date }
 ): Promise<PlaceResult> => {
-  const { record, userId, username, cell, turn } = input;
+  const { record, userId, username, cell, turn, now } = input;
   const existing = await getRun(store, record.day, userId);
-  const run: Run = existing ?? { day: record.day, placements: [], finished: false, score: 0, username };
+  const run: Run = existing ?? {
+    day: record.day,
+    placements: [],
+    finished: false,
+    score: 0,
+    username,
+    startedDay: dayNumberFor(now),
+  };
 
   // A retry of the last accepted placement (double tap, network retry) succeeds without changes.
   if (turn === run.placements.length - 1 && run.placements[turn] === cell) {
@@ -54,12 +68,15 @@ export const placeTile = async (
   return { ok: true, run: next, justFinished: finished };
 };
 
-/** Saves a finished town played while logged out, once, if valid and complete. */
+/**
+ * Saves a finished town played while logged out, once, if valid and complete. It is unranked:
+ * logged-out players see the whole sequence and can restart, so it must not top the leaderboard.
+ */
 export const claimRun = async (
   store: Store,
-  input: { record: PuzzleRecord; userId: string; username: string; placements: number[] }
+  input: { record: PuzzleRecord; userId: string; username: string; placements: number[]; now: Date }
 ): Promise<{ ok: boolean; run: Run | null }> => {
-  const { record, userId, username, placements } = input;
+  const { record, userId, username, placements, now } = input;
   const existing = await getRun(store, record.day, userId);
   if (existing) return { ok: false, run: existing };
   if (placements.length !== record.tiles.length) return { ok: false, run: null };
@@ -69,7 +86,15 @@ export const claimRun = async (
   } catch {
     return { ok: false, run: null };
   }
-  const run: Run = { day: record.day, placements, finished: true, score, username };
+  const run: Run = {
+    day: record.day,
+    placements,
+    finished: true,
+    score,
+    username,
+    startedDay: dayNumberFor(now),
+    unranked: true,
+  };
   await saveRun(store, userId, run);
   return { ok: true, run };
 };

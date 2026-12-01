@@ -7,6 +7,8 @@ import type { Store } from './store';
 export type PostDeps = { store: Store; submit: (title: string) => Promise<{ id: string }> };
 
 const PENDING = 'pending';
+/** A post-creation lock left by a crashed call expires, so the next cron or install retries. */
+const LOCK_SECONDS = 120;
 
 export const postTitle = (day: number, rule: RuleId): string => `Hamlet #${day} · ${RULES[rule].name}`;
 
@@ -24,9 +26,16 @@ export const ensureDailyPost = async (
 ): Promise<{ postId: string; created: boolean }> => {
   const key = dayPostKey(day);
   const existing = await deps.store.get(key);
-  if (existing && existing !== PENDING) return { postId: existing, created: false };
-  const won = await deps.store.set(key, PENDING, { nx: true });
-  if (!won) return { postId: (await deps.store.get(key)) ?? '', created: false };
+  if (existing === PENDING) return { postId: '', created: false };
+  if (existing) return { postId: existing, created: false };
+  const won = await deps.store.set(key, PENDING, {
+    nx: true,
+    expiration: new Date(Date.now() + LOCK_SECONDS * 1000),
+  });
+  if (!won) {
+    const current = await deps.store.get(key);
+    return { postId: current && current !== PENDING ? current : '', created: false };
+  }
   try {
     const postId = await submitForDay(deps, day);
     await deps.store.set(key, postId);

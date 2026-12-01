@@ -40,7 +40,7 @@ export const TileTray = ({ current, next, left, onInspect }: TileTrayProps) => (
           <button
             key={i}
             type="button"
-            className="h-[34px] w-[34px] rounded-[9px] p-0 opacity-80"
+            className="h-[44px] w-[44px] rounded-[10px] p-0 opacity-85"
             aria-label={`Upcoming: ${TILE_INFO[kind].name}`}
             onClick={() => onInspect(kind)}
           >

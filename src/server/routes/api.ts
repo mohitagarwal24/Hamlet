@@ -17,13 +17,11 @@ import { medalFor } from '../../shared/game/medals';
 import { RULES } from '../../shared/game/rulesOfDay';
 import { shareText } from '../../shared/game/share';
 import { applyPlacements } from '../../shared/game/board';
-import { scoreBoard } from '../../shared/game/score';
 import type { PuzzleRecord } from '../../shared/game/types';
 import { getPuzzleRecord, resolveDayForPost } from '../core/days';
-import { buildResults, finishRun } from '../core/leaderboard';
+import { buildPreviewResults, buildResults, recordFinishedRun } from '../core/leaderboard';
 import { claimRun, getRun, placeTile } from '../core/runs';
 import { sharedKey } from '../core/keys';
-import type { Run } from '../core/runs';
 import { buildGameState, buildSplash } from '../core/state';
 import { appStore as store } from '../core/store';
 
@@ -35,7 +33,7 @@ const fail = (c: HonoContext, status: 400 | 404 | 409 | 500, message: string) =>
 const currentUser = async (): Promise<{ userId: string | null; username: string | null }> => {
   const userId = context.userId ?? null;
   if (!userId) return { userId: null, username: null };
-  const username = (await reddit.getCurrentUsername()) ?? context.username ?? null;
+  const username = context.username ?? (await reddit.getCurrentUsername()) ?? null;
   return { userId, username };
 };
 
@@ -79,9 +77,11 @@ api.post('/place', async (c) => {
       username: username ?? 'villager',
       cell: body.cell,
       turn: body.turn,
+      now,
     });
-    if (result.ok && result.justFinished) {
-      await finishRun(store, { record, run: result.run, userId, now });
+    // Also covers a retried final placement whose recording failed the first time.
+    if (result.ok && result.run.finished) {
+      await recordFinishedRun(store, { record, run: result.run, userId, now });
     }
     const state = await buildGameState(store, { record, userId, username, now });
     return c.json<PlaceResponse>(
@@ -102,7 +102,8 @@ api.get('/results', async (c) => {
     if (!userId) return fail(c, 400, 'Log in to see saved results');
     const run = await getRun(store, record.day, userId);
     if (!run?.finished) return fail(c, 409, 'Finish your town first');
-    return c.json<ResultsResponse>(await buildResults(store, { record, run, userId, now }));
+    const recorded = await recordFinishedRun(store, { record, run, userId, now });
+    return c.json<ResultsResponse>(await buildResults(store, { record, run: recorded, userId, now }));
   } catch (error) {
     console.error('GET /api/results failed', error);
     return fail(c, 500, 'Could not load results');
@@ -114,17 +115,14 @@ api.post('/results/preview', async (c) => {
     const now = new Date();
     const record = await recordForPost(now);
     if (!record) return fail(c, 400, 'postId missing from context');
+    const { userId } = await currentUser();
     const body = await c.req.json<Partial<PreviewResultsRequest>>();
     const placements = Array.isArray(body.placements) ? body.placements.filter(isCell) : [];
-    if (placements.length !== record.tiles.length) return fail(c, 400, 'A finished town is required');
-    let score: number;
-    try {
-      score = scoreBoard(applyPlacements(record, placements), record.rule).total;
-    } catch {
-      return fail(c, 400, 'Invalid town');
+    const preview = await buildPreviewResults(store, { record, userId, placements, now });
+    if (!preview.ok) {
+      return fail(c, 400, preview.reason === 'logged_in' ? 'Use your saved results' : 'A complete, valid town is required');
     }
-    const run: Run = { day: record.day, placements, finished: true, score, username: '' };
-    return c.json<ResultsResponse>(await buildResults(store, { record, run, userId: null, now }));
+    return c.json<ResultsResponse>(preview.results);
   } catch (error) {
     console.error('POST /api/results/preview failed', error);
     return fail(c, 500, 'Could not score the town');
@@ -136,7 +134,8 @@ api.get('/splash', async (c) => {
     const now = new Date();
     const record = await recordForPost(now);
     if (!record) return fail(c, 400, 'postId missing from context');
-    const { userId } = await currentUser();
+    // Feed previews render often: use the request context only, no Reddit API calls.
+    const userId = context.userId ?? null;
     return c.json<SplashResponse>(await buildSplash(store, { record, userId, now }));
   } catch (error) {
     console.error('GET /api/splash failed', error);
@@ -186,8 +185,8 @@ api.post('/claim', async (c) => {
     if (!userId) return fail(c, 400, 'Log in to save your town');
     const body = await c.req.json<Partial<ClaimRequest>>();
     const placements = Array.isArray(body.placements) ? body.placements.filter(isCell) : [];
-    const claimed = await claimRun(store, { record, userId, username: username ?? 'villager', placements });
-    if (claimed.ok && claimed.run) await finishRun(store, { record, run: claimed.run, userId, now });
+    const claimed = await claimRun(store, { record, userId, username: username ?? 'villager', placements, now });
+    if (claimed.ok && claimed.run) await recordFinishedRun(store, { record, run: claimed.run, userId, now });
     const state = await buildGameState(store, { record, userId, username, now });
     return c.json<ClaimResponse>({ ok: claimed.ok, state });
   } catch (error) {

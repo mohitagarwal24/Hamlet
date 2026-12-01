@@ -1,9 +1,0 @@
-
- RUN  v5.1.2 /home/mohitagarwal_24/hackathons/reddit
-
-
- Test Files  19 passed (19)
-      Tests  131 passed (131)
-   Start at  19:31:04
-   Duration  29.57s (import 51%, tests 46%, transform 2%, worker 1%)
-
