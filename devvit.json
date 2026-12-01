@@ -51,5 +51,8 @@
         "SUBMIT_COMMENT"
       ]
     }
+  },
+  "dev": {
+    "subreddit": "hamlet_daily_dev"
   }
 }
