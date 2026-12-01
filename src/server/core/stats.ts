@@ -1,5 +1,5 @@
 import type { Medal } from '../../shared/game/types';
-import { statsKey } from './keys';
+import { RETENTION_SECONDS, statsKey } from './keys';
 import type { Store } from './store';
 
 export type Stats = { streak: number; bestStreak: number; lastDay: number; played: number; golds: number };
@@ -48,4 +48,6 @@ export const saveStats = async (store: Store, userId: string, s: Stats): Promise
     played: String(s.played),
     golds: String(s.golds),
   });
+  // Refreshed on every play: stats of players inactive for 30 days are dropped.
+  await store.expire(statsKey(userId), RETENTION_SECONDS);
 };

@@ -3,16 +3,19 @@ import type { Store } from './store';
 /** Map-backed Store for tests and local preview. */
 export const createMemoryStore = (): Store => {
   const strings = new Map<string, string>();
+  const hashes = new Map<string, Map<string, string>>();
+  const zsets = new Map<string, Map<string, number>>();
   const expiries = new Map<string, number>();
+  /** Drops a key of any type once its expiry time has passed. */
   const expire = (key: string): void => {
     const at = expiries.get(key);
     if (at !== undefined && at <= Date.now()) {
       strings.delete(key);
+      hashes.delete(key);
+      zsets.delete(key);
       expiries.delete(key);
     }
   };
-  const hashes = new Map<string, Map<string, string>>();
-  const zsets = new Map<string, Map<string, number>>();
 
   const sortedMembers = (key: string) =>
     [...(zsets.get(key) ?? new Map<string, number>()).entries()]
@@ -33,6 +36,7 @@ export const createMemoryStore = (): Store => {
       return 'OK';
     },
     async exists(...keys) {
+      keys.forEach(expire);
       return keys.filter((k) => strings.has(k) || hashes.has(k) || zsets.has(k)).length;
     },
     async del(...keys) {
@@ -43,10 +47,18 @@ export const createMemoryStore = (): Store => {
         zsets.delete(k);
       }
     },
+    async expire(key, seconds) {
+      expire(key);
+      if (strings.has(key) || hashes.has(key) || zsets.has(key)) {
+        expiries.set(key, Date.now() + seconds * 1000);
+      }
+    },
     async hGetAll(key) {
+      expire(key);
       return Object.fromEntries(hashes.get(key) ?? new Map<string, string>());
     },
     async hSet(key, fieldValues) {
+      expire(key);
       const hash = hashes.get(key) ?? new Map<string, string>();
       let added = 0;
       for (const [field, value] of Object.entries(fieldValues)) {
@@ -57,6 +69,7 @@ export const createMemoryStore = (): Store => {
       return added;
     },
     async zAdd(key, ...members) {
+      expire(key);
       const zset = zsets.get(key) ?? new Map<string, number>();
       let added = 0;
       for (const { member, score } of members) {
@@ -67,15 +80,18 @@ export const createMemoryStore = (): Store => {
       return added;
     },
     async zRange(key, start, stop, options) {
+      expire(key);
       const all = sortedMembers(key);
       const ordered = options?.reverse ? all.reverse() : all;
       const end = stop < 0 ? ordered.length + stop : stop;
       return ordered.slice(start, end + 1);
     },
     async zScore(key, member) {
+      expire(key);
       return zsets.get(key)?.get(member);
     },
     async zCard(key) {
+      expire(key);
       return zsets.get(key)?.size ?? 0;
     },
   };

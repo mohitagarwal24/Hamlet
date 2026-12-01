@@ -3,7 +3,7 @@ import { scoreBoard } from '../../shared/game/score';
 import type { PuzzleRecord } from '../../shared/game/types';
 import type { PlaceFailure } from '../../shared/api';
 import { dayNumberFor } from '../../shared/days';
-import { runKey } from './keys';
+import { RETENTION_SECONDS, runKey } from './keys';
 import type { Store } from './store';
 
 export type Run = {
@@ -33,6 +33,7 @@ export const getRun = async (store: Store, day: number, userId: string): Promise
 
 export const saveRun = async (store: Store, userId: string, run: Run): Promise<void> => {
   await store.set(runKey(run.day, userId), JSON.stringify(run));
+  await store.expire(runKey(run.day, userId), RETENTION_SECONDS);
 };
 
 export const placeTile = async (

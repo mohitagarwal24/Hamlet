@@ -21,7 +21,9 @@ import type { PuzzleRecord } from '../../shared/game/types';
 import { getPuzzleRecord, resolveDayForPost } from '../core/days';
 import { buildPreviewResults, buildResults, recordFinishedRun } from '../core/leaderboard';
 import { claimRun, getRun, placeTile } from '../core/runs';
-import { sharedKey } from '../core/keys';
+import { RETENTION_SECONDS, sharedKey } from '../core/keys';
+import { isCommentId, postDeps } from '../core/postDeps';
+import { getShareThread } from '../core/posts';
 import { buildGameState, buildSplash } from '../core/state';
 import { appStore as store } from '../core/store';
 
@@ -153,7 +155,10 @@ api.post('/share', async (c) => {
     if (!userId) return c.json<ShareResponse>({ ok: false, reason: 'logged_out' });
     const run = await getRun(store, record.day, userId);
     if (!run?.finished) return c.json<ShareResponse>({ ok: false, reason: 'not_finished' });
-    const won = await store.set(sharedKey(record.day, userId), '1', { nx: true });
+    const won = await store.set(sharedKey(record.day, userId), '1', {
+      nx: true,
+      expiration: new Date(Date.now() + RETENTION_SECONDS * 1000),
+    });
     if (!won) return c.json<ShareResponse>({ ok: false, reason: 'already_shared' });
     const text = shareText({
       username: username ?? run.username,
@@ -164,7 +169,10 @@ api.post('/share', async (c) => {
       ruleName: RULES[record.rule].name,
     });
     try {
-      await reddit.submitComment({ id: postId, text, runAs: 'USER' });
+      // Devvit rules: score comments reply to the app's pinned share thread, posted as the player.
+      const threadId = await getShareThread(postDeps, postId);
+      if (!isCommentId(threadId)) throw new Error(`Bad share thread id: ${threadId}`);
+      await reddit.submitComment({ id: threadId, text, runAs: 'USER' });
     } catch (error) {
       await store.del(sharedKey(record.day, userId));
       throw error;

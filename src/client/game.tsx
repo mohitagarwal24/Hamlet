@@ -7,6 +7,7 @@ import { createRoot } from 'react-dom/client';
 import type { GameStateResponse, ResultsResponse } from '../shared/api';
 import { FreeBuild } from './game/FreeBuild';
 import { savePendingTown } from './game/pendingTown';
+import { sharePreview } from './game/sharePreview';
 import { PlayScreen } from './game/PlayScreen';
 import { ResultsSheet } from './game/ResultsSheet';
 import { TopTowns } from './game/TopTowns';
@@ -23,21 +24,23 @@ const SHARE_COPY: Record<'already_shared' | 'not_finished' | 'logged_out', strin
 
 const ResultsActions = ({
   s,
+  results,
   onTopTowns,
   onFreeBuild,
 }: {
   s: GameStateResponse;
+  results: ResultsResponse;
   onTopTowns: () => void;
   onFreeBuild: () => void;
 }) => {
-  const [sharing, setSharing] = useState<'idle' | 'busy' | 'done'>('idle');
+  const [sharing, setSharing] = useState<'idle' | 'confirm' | 'busy' | 'done'>('idle');
 
   const share = async () => {
     setSharing('busy');
     try {
       const res = await api.share();
       if (res.ok) {
-        showToast('Posted your town to the comments');
+        showToast('Your town is in the comments');
         setSharing('done');
       } else {
         showToast(SHARE_COPY[res.reason]);
@@ -60,9 +63,34 @@ const ResultsActions = ({
 
   return (
     <div className="flex flex-col gap-2">
-      {s.loggedIn ? (
-        <button type="button" className="btn-primary w-full" disabled={sharing !== 'idle'} onClick={() => void share()}>
-          {sharing === 'done' ? 'Posted to the comments' : sharing === 'busy' ? 'Posting…' : 'Post my town'}
+      {s.loggedIn && sharing === 'confirm' ? (
+        <div className="flex flex-col gap-2 rounded-2xl p-3" style={{ background: 'var(--bg)' }} role="dialog" aria-label="Confirm your reply">
+          <p className="text-sm font-bold">
+            Post this reply from your account{s.username ? `, u/${s.username}` : ''}?
+          </p>
+          <pre className="overflow-x-auto whitespace-pre-wrap rounded-xl p-2 text-[13px] leading-snug" style={{ background: 'var(--card)', fontFamily: 'inherit' }}>
+            {sharePreview(s, results)}
+          </pre>
+          <p className="text-xs" style={{ color: 'var(--ink-soft)' }}>
+            It appears under the pinned “Share your hamlet” comment on this post, with your username.
+          </p>
+          <div className="flex gap-2">
+            <button type="button" className="btn-quiet flex-1" onClick={() => setSharing('idle')}>
+              Cancel
+            </button>
+            <button type="button" className="btn-primary flex-1" onClick={() => void share()}>
+              Post reply
+            </button>
+          </div>
+        </div>
+      ) : s.loggedIn ? (
+        <button
+          type="button"
+          className="btn-primary w-full"
+          disabled={sharing === 'busy' || sharing === 'done'}
+          onClick={() => setSharing('confirm')}
+        >
+          {sharing === 'done' ? 'Shared in the comments' : sharing === 'busy' ? 'Posting…' : 'Share my town in the comments'}
         </button>
       ) : (
         <button type="button" className="btn-primary w-full" onClick={login}>
@@ -100,7 +128,7 @@ const FinishedPanel = ({
     <ResultsSheet
       results={results}
       loggedIn={s.loggedIn}
-      actions={<ResultsActions s={s} onTopTowns={onTopTowns} onFreeBuild={onFreeBuild} />}
+      actions={<ResultsActions s={s} results={results} onTopTowns={onTopTowns} onFreeBuild={onFreeBuild} />}
     />
   ) : (
     <div className="card p-4 text-center">

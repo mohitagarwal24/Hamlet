@@ -62,10 +62,26 @@ This means every day has a real target, even if you're the first person to play.
 - **One shared puzzle a day.** A new Hamlet post appears automatically every day at 00:00 UTC.
 - **Results compared with everyone who played today:** your percentile, a chart of all scores, and your rank.
 - **Top towns:** look at the three best towns of the day and the Mayor's town.
-- **Post my town:** one tap posts a Wordle-style emoji grid of your town to the comments.
+- **Share my town:** after you see a preview and confirm, a Wordle-style emoji grid of your town is posted from your account as a reply under the app's pinned "Share your hamlet here" comment.
 - **Streaks:** play on consecutive days to build one.
 - **Logged-out players can play** a practice run. If they log in after finishing, their town is saved and counts for their streak, but it isn't ranked (they could see the whole tile sequence).
 - **Free build:** unscored practice on a random plot after you finish the daily.
+
+## For moderators
+
+1. Install Hamlet on your subreddit from its app page.
+2. Installing creates today's post. After that, a new post appears every day at 00:00 UTC. Each one is pinned to the top of the subreddit and gets a pinned "Share your hamlet here" comment, where players' score replies go.
+3. To make another post for today, for example after deleting one, use the subreddit menu (⋯) and choose **New Hamlet post**.
+4. Hamlet uses the first pin slot for the daily post. Keep your own "How to play" or rules post in the second slot.
+
+Hamlet has no settings to configure and uses no outside services.
+
+## Data and privacy
+
+- For each player, Hamlet stores their Reddit user id and username, their placements and score for each day, and their streak.
+- Player data expires automatically 30 days after it was last updated. Each day's leaderboard expires 30 days after that day.
+- When a Hamlet post is deleted, everything Hamlet stored about that post is removed.
+- Hamlet only comments from a player's account when they tap **Post reply** after seeing exactly what will be posted.
 
 ## Fair play
 

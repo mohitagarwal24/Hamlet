@@ -16,7 +16,10 @@ const h = vi.hoisted(() => {
     ctx,
     state,
     getCurrentUsername: vi.fn(async () => 'alice'),
-    submitComment: vi.fn(async () => ({})),
+    submitComment: vi.fn(async (_opts: { id: string; text: string; runAs?: string }) => ({
+      id: 't1_thread',
+      distinguish: async () => {},
+    })),
   };
 });
 
@@ -33,6 +36,7 @@ vi.mock('@devvit/web/server', () => ({
     set: (k: string, v: string, o?: { nx?: boolean; expiration?: Date }) => current().set(k, v, o),
     exists: (...k: string[]) => current().exists(...k),
     del: (...k: string[]) => current().del(...k),
+    expire: (k: string, sec: number) => current().expire(k, sec),
     hGetAll: (k: string) => current().hGetAll(k),
     hSet: (k: string, f: Record<string, string>) => current().hSet(k, f),
     zAdd: (k: string, ...m: { member: string; score: number }[]) => current().zAdd(k, ...m),
@@ -62,6 +66,7 @@ beforeEach(() => {
   h.ctx.userId = 't2_alice';
   h.ctx.username = 'alice';
   h.getCurrentUsername.mockClear();
+  h.submitComment.mockClear();
 });
 
 describe('POST /results/preview', () => {
@@ -116,5 +121,25 @@ describe('GET /splash', () => {
     const res = await api.request('/splash');
     expect(res.status).toBe(200);
     expect(h.getCurrentUsername).not.toHaveBeenCalled();
+  });
+});
+
+describe('POST /share', () => {
+  it('replies to the pinned share thread from the player’s account, once', async () => {
+    const { day, town } = await setup();
+    for (const [turn, cell] of town.entries()) await api.request('/place', json({ cell, turn }));
+    const first = await api.request('/share', json({}));
+    expect(await first.json()).toEqual({ ok: true });
+
+    const calls = h.submitComment.mock.calls.map(([opts]) => opts);
+    const thread = calls.find((o) => o.runAs === 'APP');
+    const reply = calls.find((o) => o.runAs === 'USER');
+    expect(thread?.id).toBe('t3_post');
+    expect(reply?.id).toBe('t1_thread');
+    expect(reply?.text).toContain(`u/alice's hamlet · Day ${day}`);
+
+    const second = await api.request('/share', json({}));
+    expect(await second.json()).toEqual({ ok: false, reason: 'already_shared' });
+    expect(h.submitComment.mock.calls.filter(([o]) => o.runAs === 'USER')).toHaveLength(1);
   });
 });

@@ -1,17 +1,28 @@
 import { describe, expect, it } from 'vitest';
-import { dayPostKey, postDayKey, puzzleKey } from './keys';
+import { dayPostKey, postDayKey, puzzleKey, shareThreadKey } from './keys';
 import { createMemoryStore } from './memoryStore';
-import { createPostForDay, ensureDailyPost, postTitle } from './posts';
+import { createPostForDay, ensureDailyPost, getShareThread, postTitle } from './posts';
 import type { PostDeps } from './posts';
 
-const fakeDeps = (): PostDeps & { titles: string[] } => {
+const fakeDeps = (): PostDeps & { titles: string[]; pinned: string[]; threads: string[] } => {
   const titles: string[] = [];
+  const pinned: string[] = [];
+  const threads: string[] = [];
   return {
     store: createMemoryStore(),
     titles,
+    pinned,
+    threads,
     submit: async (title: string) => {
       titles.push(title);
       return { id: `t3_post${titles.length}` };
+    },
+    pin: async (postId: string) => {
+      pinned.push(postId);
+    },
+    createShareThread: async (postId: string) => {
+      threads.push(postId);
+      return `t1_thread_${postId}`;
     },
   };
 };
@@ -63,7 +74,7 @@ describe('ensureDailyPost failure', () => {
   it('releases the lock when submitting fails so a later call can retry', async () => {
     const deps = fakeDeps();
     const failing: PostDeps = {
-      store: deps.store,
+      ...deps,
       submit: async () => {
         throw new Error('reddit down');
       },
@@ -84,7 +95,7 @@ describe('daily post lock', () => {
         return deps.store.set(key, value, options);
       },
     };
-    await ensureDailyPost({ store: spyStore, submit: deps.submit }, 10);
+    await ensureDailyPost({ ...deps, store: spyStore }, 10);
     const lock = seen.find((s) => s.key === dayPostKey(10) && s.value === 'pending');
     expect(lock?.expiration?.getTime()).toBeGreaterThan(Date.now());
   });
@@ -105,5 +116,50 @@ describe('memory store expiry', () => {
     expect(await deps.store.get('old')).toBeUndefined();
     expect(await deps.store.get('fresh')).toBe('y');
     expect(await deps.store.set('old', 'z', { nx: true })).toBe('OK');
+  });
+});
+
+describe('preparing a new post', () => {
+  it('pins the daily post and opens a pinned share thread for score comments', async () => {
+    const deps = fakeDeps();
+    const { postId } = await ensureDailyPost(deps, 12);
+    expect(deps.pinned).toEqual([postId]);
+    expect(await deps.store.get(shareThreadKey(postId))).toBe(`t1_thread_${postId}`);
+  });
+
+  it('does the same for posts created from the moderator menu', async () => {
+    const deps = fakeDeps();
+    const { postId } = await createPostForDay(deps, 12);
+    expect(deps.pinned).toEqual([postId]);
+    expect(await deps.store.get(shareThreadKey(postId))).toBe(`t1_thread_${postId}`);
+  });
+
+  it('still creates the post when pinning or the share thread fails', async () => {
+    const deps = fakeDeps();
+    const flaky: PostDeps = {
+      ...deps,
+      pin: async () => {
+        throw new Error('not a moderator');
+      },
+      createShareThread: async () => {
+        throw new Error('rate limited');
+      },
+    };
+    expect(await ensureDailyPost(flaky, 13)).toEqual({ postId: 't3_post1', created: true });
+  });
+});
+
+describe('getShareThread', () => {
+  it('reuses the stored share thread', async () => {
+    const deps = fakeDeps();
+    await deps.store.set(shareThreadKey('t3_x'), 't1_existing');
+    expect(await getShareThread(deps, 't3_x')).toBe('t1_existing');
+    expect(deps.threads).toEqual([]);
+  });
+
+  it('creates one for older posts that have none', async () => {
+    const deps = fakeDeps();
+    expect(await getShareThread(deps, 't3_old')).toBe('t1_thread_t3_old');
+    expect(await deps.store.get(shareThreadKey('t3_old'))).toBe('t1_thread_t3_old');
   });
 });

@@ -4,7 +4,7 @@ import { medalFor } from '../../shared/game/medals';
 import { scoreBoard } from '../../shared/game/score';
 import type { PuzzleRecord } from '../../shared/game/types';
 import { dayNumberFor, nextDayStartsAt } from './days';
-import { scoresKey } from './keys';
+import { RETENTION_SECONDS, scoresKey } from './keys';
 import { getRun, saveRun } from './runs';
 import type { Run } from './runs';
 import { applyStreak, displayStreak, getStats, saveStats } from './stats';
@@ -37,6 +37,7 @@ export const percentileBeaten = (allScores: number[], yours: number): number | n
 
 export const recordScore = async (store: Store, day: number, userId: string, score: number): Promise<void> => {
   await store.zAdd(scoresKey(day), { member: userId, score });
+  await store.expire(scoresKey(day), RETENTION_SECONDS);
 };
 
 export const finishRun = async (
