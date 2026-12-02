@@ -22,7 +22,7 @@ Find these under **Mod Tools → General settings** and **Community appearance**
 
 > Hamlet is a daily village-building puzzle you play right here on Reddit. Everyone gets the same 5×5 plot and the same 15 tiles. Place them one at a time, with no undo, then see how your town stacks up against everyone else's. A new hamlet every day at 00:00 UTC.
 
-If you create a new subreddit, its name is permanent, so check spelling and capitals. Ideas: **r/HamletDaily**, r/PlayHamlet, r/HamletGame.
+If you create a new subreddit, its name is permanent, so check spelling and capitals before you confirm. The plan is **r/MakeHamlet** (r/Hamlet is taken). The game itself is still called Hamlet.
 
 ---
 
@@ -110,11 +110,11 @@ Post one every couple of days, not all at once. Reddit's advice is to have about
 
 Reddit's launch guide recommends this. Cross-post your daily Hamlet post to r/Devvit and choose the **Feedback Friday** flair.
 
-**Title:** MakeHamlet: a daily village puzzle (same plot and tiles for everyone). Feedback welcome!
+**Title:** Hamlet: a daily village puzzle (same plot and tiles for everyone). Feedback welcome!
 
 **Comment to add under it:**
 
-> Hi! I built MakeHamlet for the Game of the Day hackathon. Every day there's one 5×5 plot and 15 tiles, the same for everyone. You see the next two tiles, preview the points, and there's no undo. Results compare you with everyone else and with "the Mayor", a solver that plays the day in advance.
+> Hi! I built Hamlet for the Game of the Day hackathon. Every day there's one 5×5 plot and 15 tiles, the same for everyone. You see the next two tiles, preview the points, and there's no undo. Results compare you with everyone else and with "the Mayor", a solver that plays the day in advance.
 >
 > I'd love feedback on:
 > - Did you understand the game within your first tile or two?
@@ -135,10 +135,10 @@ Cross-post a daily Hamlet post with the **Feedback** flair.
 
 ## 9. After the app is published
 
-- **r/newreddits** and **r/promoteareddit:** Reddit's help pages name both as places that welcome new communities. Use this title: *"r/HamletDaily: a daily village-building puzzle you play right on Reddit"*.
+- **r/newreddits** and **r/promoteareddit:** Reddit's help pages name both as places that welcome new communities. Use this title: *"r/MakeHamlet: Hamlet, a daily village-building puzzle you play right on Reddit"*.
 - **Message to the mods of related communities** (daily-puzzle or casual-games subreddits). Send these one at a time, never as a mass message:
 
-> Hi! I run r/HamletDaily, a small daily puzzle game that's played right on Reddit: same plot and tiles for everyone, about 2 minutes a day. Would you be open to listing it as a related community, or is there a format you'd prefer, like a one-time post or a weekly thread? Happy to follow whatever your rules are. Thanks!
+> Hi! I run r/MakeHamlet, home of Hamlet, a small daily puzzle game that's played right on Reddit: same plot and tiles for everyone, about 2 minutes a day. Would you be open to listing it as a related community, or is there a format you'd prefer, like a one-time post or a weekly thread? Happy to follow whatever your rules are. Thanks!
 
 ---
 
