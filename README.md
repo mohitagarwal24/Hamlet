@@ -117,6 +117,7 @@ scripts/           balance simulation and Playwright screenshot helper
 | `npm run login` | Log in to Devvit (once) |
 | `npm run deploy` | Type check, lint and `devvit upload` |
 | `npm run dev` | `devvit playtest` on your test subreddit |
+| `node scripts/brand-assets.mjs docs/community` | Exports the subreddit and app-catalog artwork (run `npm run preview:local` first) |
 
 `preview:local` accepts these query parameters:
 - `?reset=1` starts a fresh run.
