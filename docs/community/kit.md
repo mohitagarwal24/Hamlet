@@ -2,7 +2,7 @@
 
 Everything to paste into Reddit, in the order you'll need it. Images are in this folder.
 
-> **Timing:** until judging ends (Dec 16), keep the judging subreddit under 200 members. Sections 1–6 are safe now. Sections 7–9 are for after the app is published.
+> **Timing:** until judging ends (Dec 16), keep the judging subreddit under 200 members. Sections 1–7 are safe now (Feedback Friday is meant for apps that aren't published yet, and one post won't bring 200 members). Sections 8–10 are for after the app is published.
 
 ---
 
@@ -110,11 +110,11 @@ Post one every couple of days, not all at once. Reddit's advice is to have about
 
 Reddit's launch guide recommends this. Cross-post your daily Hamlet post to r/Devvit and choose the **Feedback Friday** flair.
 
-**Title:** Hamlet: a daily village puzzle (same plot and tiles for everyone). Feedback welcome!
+**Title:** MakeHamlet: a daily village puzzle (same plot and tiles for everyone). Feedback welcome!
 
 **Comment to add under it:**
 
-> Hi! I built Hamlet for the Game of the Day hackathon. Every day there's one 5×5 plot and 15 tiles, the same for everyone. You see the next two tiles, preview the points, and there's no undo. Results compare you with everyone else and with "the Mayor", a solver that plays the day in advance.
+> Hi! I built MakeHamlet for the Game of the Day hackathon. Every day there's one 5×5 plot and 15 tiles, the same for everyone. You see the next two tiles, preview the points, and there's no undo. Results compare you with everyone else and with "the Mayor", a solver that plays the day in advance.
 >
 > I'd love feedback on:
 > - Did you understand the game within your first tile or two?

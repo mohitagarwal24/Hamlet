@@ -2,13 +2,13 @@
 
 > Fill in the three links marked TODO after uploading and playtesting. Replace the preview screenshots in `docs/screenshots/` with real ones from Reddit if you can. The current ones come from the local preview, which uses made-up community scores.
 
-**Project name:** Hamlet
+**Project name:** MakeHamlet
 
 **Elevator pitch (200 characters max):**
 Build a tiny village every day. Same plot, same 15 tiles, same twist rule for everyone. No undo. Two minutes. Then see how your town stacks up against the whole community.
 
 **Links**
-- App listing: TODO `https://developers.reddit.com/apps/<your-app-slug>`
+- App listing: https://developers.reddit.com/apps/hamlet-daily
 - Demo post: TODO `https://www.reddit.com/r/<your-test-sub>/comments/<post-id>`
 - Video (optional, under 1 minute): TODO
 
