@@ -43,7 +43,7 @@ Add these under **Mod Tools → Post flair**.
 
 | Flair | Who can use it |
 |---|---|
-| Daily | Mods only |
+| Daily | Mods only. Hamlet creates this one and adds it to every daily post. |
 | Announcement | Mods only |
 | Strategy | Everyone |
 | Feedback | Everyone |
@@ -144,17 +144,24 @@ Cross-post a daily Hamlet post with the **Feedback** flair.
 
 ## 10. App catalog (Developer Portal)
 
-Go to **developers.reddit.com → your app → Developer settings → In-app catalog**. Reddit uses this for featuring, and it's required before you can apply.
+Go to **developers.reddit.com → your app → Developer Settings → In-app catalog**. Reddit uses this for the Games catalog and featuring, and it's required before you can apply.
 
 | Field | Value |
 |---|---|
-| App icon | `catalog-icon.png` (512×512) |
-| Featuring asset | `catalog-featuring.png` (1920×1080) |
-| Tile image | `catalog-tile.png` (1080×1080) |
-| Tile tagline | A new tiny village every day |
-| Featuring description | Same plot, same 15 tiles, for everyone. Place each tile with no undo, then see how your village stacks up against the whole community. |
-| Game category | Puzzle |
-| App subreddit | Your public Hamlet subreddit |
-| Post sort order | **New**, so today's post is the one shown |
+| Promotional icon | `catalog-icon.png` (512×512) |
+| Featuring asset (video) | `catalog-featuring.mp4` (1500×1000, 12 seconds) |
+| Fallback asset | `catalog-fallback.png` (1500×1000, the video's last frame) |
+| Tile image | `catalog-tile.png` (560×256) |
+| Featuring description (35 max) | Build a tiny village every day |
+| Tile tagline (20 max) | Daily village puzzle |
+| App category | Game |
+| Subcategory | **Game - Puzzle** if the list has it, otherwise Game - Strategy |
+| Featured subreddit | Your public Hamlet subreddit, without `r/` |
+| Post sort order | **New** |
+| Post flair | **Daily** |
 
-If the editor asks for different pixel sizes, the images can be re-exported. See `scripts/brand-assets.mjs`.
+Hamlet puts the Daily flair on every daily post, so **New + Daily** always sends players to today's game rather than a discussion post.
+
+**Submit for review** sends the assets to Reddit's app review. The hackathon asks entrants not to publish before judging ends, so wait until after Dec 16 to press it.
+
+To change the artwork, edit `src/client/dev/brand.tsx` or `reel.tsx` and re-export with `scripts/brand-assets.mjs`.

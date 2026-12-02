@@ -73,6 +73,7 @@ This means every day has a real target, even if you're the first person to play.
 2. Installing creates today's post. After that, a new post appears every day at 00:00 UTC. Each one is pinned to the top of the subreddit and gets a pinned "Share your hamlet here" comment, where players' score replies go.
 3. To make another post for today, for example after deleting one, use the subreddit menu (⋯) and choose **New Hamlet post**.
 4. Hamlet uses the first pin slot for the daily post. Keep your own "How to play" or rules post in the second slot.
+5. Each daily post gets a moderator-only **Daily** post flair. If your subreddit doesn't have one, Hamlet creates it.
 
 Hamlet has no settings to configure and uses no outside services.
 
@@ -117,7 +118,7 @@ scripts/           balance simulation and Playwright screenshot helper
 | `npm run login` | Log in to Devvit (once) |
 | `npm run deploy` | Type check, lint and `devvit upload` |
 | `npm run dev` | `devvit playtest` on your test subreddit |
-| `node scripts/brand-assets.mjs docs/community` | Exports the subreddit and app-catalog artwork (run `npm run preview:local` first) |
+| `FFMPEG=/path/to/ffmpeg node scripts/brand-assets.mjs docs/community` | Exports the subreddit and app-catalog artwork and the catalog video (run `npm run preview:local` first; needs an ffmpeg with libx264) |
 
 `preview:local` accepts these query parameters:
 - `?reset=1` starts a fresh run.

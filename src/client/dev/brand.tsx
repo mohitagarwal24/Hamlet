@@ -12,6 +12,8 @@ import { solveMayor } from '../../shared/game/mayor';
 import type { TileKind } from '../../shared/game/types';
 import { MiniBoard } from '../game/MiniBoard';
 import { TileArt } from '../game/TileArt';
+import { Reel, ReelScene } from './reel';
+import { reelLength } from './reelTiming';
 
 const SHOWCASE_DAY = 3;
 const puzzle = generatePuzzle(SHOWCASE_DAY);
@@ -21,12 +23,15 @@ const PARCHMENT = 'radial-gradient(120% 90% at 30% 0%, #f8efd9 40%, #e8d9b8 100%
 const MEADOW = 'radial-gradient(90% 90% at 50% 35%, #9cc678 0%, #7fae5c 70%, #6a9a4c 100%)';
 const INK = '#3b2f22';
 
-export const Frame = ({ id, w, h, style, children }: { id: string; w: number; h: number; style?: CSSProperties; children: ReactNode }) => (
+type FrameProps = { id: string; w: number; h: number; frames?: number; style?: CSSProperties; children: ReactNode };
+
+export const Frame = ({ id, w, h, frames, style, children }: FrameProps) => (
   <section style={{ margin: 24 }}>
     <p style={{ font: '12px sans-serif', color: '#777' }}>
       {id} — {w}×{h}
+      {frames ? ` — ${frames} frames` : ''}
     </p>
-    <div id={id} style={{ width: w, height: h, position: 'relative', overflow: 'hidden', ...style }}>
+    <div id={id} data-frames={frames} style={{ width: w, height: h, position: 'relative', overflow: 'hidden', ...style }}>
       {children}
     </div>
   </section>
@@ -73,26 +78,18 @@ export const Banner = () => (
   </div>
 );
 
-export const Featuring = () => (
-  <div style={{ width: 960, height: 540, background: PARCHMENT, display: 'flex', alignItems: 'center', gap: 48, padding: '0 64px' }}>
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 14, flex: 1 }}>
-      <Wordmark size={96} />
-      <p style={{ fontFamily: 'var(--font-body)', fontWeight: 800, fontSize: 26, color: '#6b5b47', lineHeight: 1.25, margin: 0 }}>
-        Same plot. Same 15 tiles.
-        <br />
-        Build the best village.
-      </p>
-    </div>
-    <div style={{ transform: 'rotate(-3deg)' }}>
-      <MiniBoard terrain={puzzle.terrain} placements={town.placements} tiles={puzzle.tiles} size={400} label="A finished hamlet" />
-    </div>
-  </div>
-);
+const REEL_FRAMES = reelLength(puzzle.tiles.length);
 
+/** Shown when the featuring video can't autoplay: the video's last frame. */
+export const Fallback = () => <ReelScene puzzle={puzzle} placements={town.placements} frame={REEL_FRAMES - 1} />;
+
+/** Compact catalog tile: the app name is printed next to it, so the art carries the idea. */
 export const Tile = () => (
-  <div style={{ width: 540, height: 540, background: PARCHMENT, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 22 }}>
-    <MiniBoard terrain={puzzle.terrain} placements={town.placements} tiles={puzzle.tiles} size={380} label="A finished hamlet" />
-    <Wordmark size={64} />
+  <div style={{ width: 560, height: 256, background: PARCHMENT, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 40 }}>
+    <Wordmark size={72} />
+    <div style={{ transform: 'rotate(-4deg)' }}>
+      <MiniBoard terrain={puzzle.terrain} placements={town.placements} tiles={puzzle.tiles} size={204} label="A finished hamlet" />
+    </div>
   </div>
 );
 
@@ -107,11 +104,14 @@ export const Brand = () => (
     <Frame id="catalog-icon" w={512} h={512}>
       <Icon size={512} />
     </Frame>
-    <Frame id="catalog-featuring" w={960} h={540}>
-      <Featuring />
+    <Frame id="catalog-fallback" w={1500} h={1000}>
+      <Fallback />
     </Frame>
-    <Frame id="catalog-tile" w={540} h={540}>
+    <Frame id="catalog-tile" w={560} h={256}>
       <Tile />
+    </Frame>
+    <Frame id="catalog-video" w={1500} h={1000} frames={REEL_FRAMES}>
+      <Reel puzzle={puzzle} placements={town.placements} />
     </Frame>
   </main>
 );

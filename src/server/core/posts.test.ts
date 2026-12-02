@@ -1,18 +1,23 @@
 import { describe, expect, it } from 'vitest';
 import { dayPostKey, postDayKey, puzzleKey, shareThreadKey } from './keys';
 import { createMemoryStore } from './memoryStore';
-import { createPostForDay, ensureDailyPost, getShareThread, postTitle } from './posts';
+import { createPostForDay, ensureDailyPost, findDailyFlair, getShareThread, postTitle } from './posts';
 import type { PostDeps } from './posts';
 
-const fakeDeps = (): PostDeps & { titles: string[]; pinned: string[]; threads: string[] } => {
+const fakeDeps = (): PostDeps & { titles: string[]; pinned: string[]; threads: string[]; flaired: string[] } => {
   const titles: string[] = [];
   const pinned: string[] = [];
   const threads: string[] = [];
+  const flaired: string[] = [];
   return {
     store: createMemoryStore(),
     titles,
     pinned,
     threads,
+    flaired,
+    flair: async (postId: string) => {
+      flaired.push(postId);
+    },
     submit: async (title: string) => {
       titles.push(title);
       return { id: `t3_post${titles.length}` };
@@ -124,6 +129,7 @@ describe('preparing a new post', () => {
     const deps = fakeDeps();
     const { postId } = await ensureDailyPost(deps, 12);
     expect(deps.pinned).toEqual([postId]);
+    expect(deps.flaired).toEqual([postId]);
     expect(await deps.store.get(shareThreadKey(postId))).toBe(`t1_thread_${postId}`);
   });
 
@@ -131,15 +137,19 @@ describe('preparing a new post', () => {
     const deps = fakeDeps();
     const { postId } = await createPostForDay(deps, 12);
     expect(deps.pinned).toEqual([postId]);
+    expect(deps.flaired).toEqual([postId]);
     expect(await deps.store.get(shareThreadKey(postId))).toBe(`t1_thread_${postId}`);
   });
 
-  it('still creates the post when pinning or the share thread fails', async () => {
+  it('still creates the post when pinning, flair or the share thread fails', async () => {
     const deps = fakeDeps();
     const flaky: PostDeps = {
       ...deps,
       pin: async () => {
         throw new Error('not a moderator');
+      },
+      flair: async () => {
+        throw new Error('flair disabled');
       },
       createShareThread: async () => {
         throw new Error('rate limited');
@@ -161,5 +171,19 @@ describe('getShareThread', () => {
     const deps = fakeDeps();
     expect(await getShareThread(deps, 't3_old')).toBe('t1_thread_t3_old');
     expect(await deps.store.get(shareThreadKey('t3_old'))).toBe('t1_thread_t3_old');
+  });
+});
+
+describe('findDailyFlair', () => {
+  it('finds the subreddit’s Daily post flair whatever its capitals or spacing', () => {
+    const templates = [
+      { id: 'a', text: 'Strategy' },
+      { id: 'b', text: ' daily ' },
+    ];
+    expect(findDailyFlair(templates)).toBe('b');
+  });
+
+  it('returns undefined when the subreddit has no Daily flair yet', () => {
+    expect(findDailyFlair([{ id: 'a', text: 'Daily puzzle talk' }])).toBeUndefined();
   });
 });

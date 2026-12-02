@@ -1,4 +1,5 @@
-import { reddit } from '@devvit/web/server';
+import { context, reddit } from '@devvit/web/server';
+import { DAILY_FLAIR, findDailyFlair } from './posts';
 import type { PostDeps } from './posts';
 import { appStore } from './store';
 
@@ -21,6 +22,24 @@ export const postDeps: PostDeps = {
     if (!isPostId(postId)) throw new Error(`Not a post id: ${postId}`);
     const post = await reddit.getPostById(postId);
     await post.sticky(1);
+  },
+  flair: async (postId) => {
+    if (!isPostId(postId)) throw new Error(`Not a post id: ${postId}`);
+    const { subredditName } = context;
+    if (!subredditName) throw new Error('No subreddit in context');
+    const templates = await reddit.getPostFlairTemplates(subredditName);
+    const flairTemplateId =
+      findDailyFlair(templates) ??
+      (
+        await reddit.createPostFlairTemplate({
+          subredditName,
+          text: DAILY_FLAIR,
+          modOnly: true,
+          backgroundColor: '#5f8a43',
+          textColor: 'light',
+        })
+      ).id;
+    await reddit.setPostFlair({ subredditName, postId, flairTemplateId });
   },
   createShareThread: async (postId) => {
     if (!isPostId(postId)) throw new Error(`Not a post id: ${postId}`);

@@ -9,6 +9,8 @@ export type PostDeps = {
   submit: (title: string) => Promise<{ id: string }>;
   /** Pins the post to the top of the subreddit. */
   pin: (postId: string) => Promise<void>;
+  /** Tags the post with the subreddit's Daily post flair, so featured surfaces can pick it out. */
+  flair: (postId: string) => Promise<void>;
   /** Posts the app's pinned "share your hamlet" comment; returns its comment id. */
   createShareThread: (postId: string) => Promise<string>;
 };
@@ -16,6 +18,12 @@ export type PostDeps = {
 const PENDING = 'pending';
 /** A post-creation lock left by a crashed call expires, so the next cron or install retries. */
 const LOCK_SECONDS = 120;
+
+export const DAILY_FLAIR = 'Daily';
+
+/** The id of the subreddit's Daily post flair, if a moderator (or Hamlet) already made one. */
+export const findDailyFlair = (templates: readonly { id: string; text: string }[]): string | undefined =>
+  templates.find((t) => t.text.trim().toLowerCase() === DAILY_FLAIR.toLowerCase())?.id;
 
 export const postTitle = (day: number, rule: RuleId): string => `Hamlet #${day} · ${RULES[rule].name}`;
 
@@ -39,12 +47,17 @@ export const getShareThread = async (
   return (await deps.store.get(shareThreadKey(postId))) ?? created;
 };
 
-/** Pinning and the share thread are best-effort: a failure must never cost the day its post. */
+/** Pinning, flair and the share thread are best-effort: a failure must never cost the day its post. */
 const preparePost = async (deps: PostDeps, postId: string): Promise<void> => {
   try {
     await deps.pin(postId);
   } catch (error) {
     console.warn(`Could not pin ${postId}`, error);
+  }
+  try {
+    await deps.flair(postId);
+  } catch (error) {
+    console.warn(`Could not flair ${postId}`, error);
   }
   try {
     await getShareThread(deps, postId);
