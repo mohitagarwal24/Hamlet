@@ -6,6 +6,7 @@ import { StrictMode, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { GameStateResponse, ResultsResponse } from '../shared/api';
 import { FreeBuild } from './game/FreeBuild';
+import { JoinButton } from './game/JoinButton';
 import { savePendingTown } from './game/pendingTown';
 import { sharePreview } from './game/sharePreview';
 import { PlayScreen } from './game/PlayScreen';
@@ -107,6 +108,7 @@ const ResultsActions = ({
           Free build
         </button>
       </div>
+      {s.loggedIn && <JoinButton />}
     </div>
   );
 };

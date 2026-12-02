@@ -33,7 +33,8 @@ After building, you get one results card: your score and medal, the percentile o
 
 - post a Wordle-style emoji grid of your town to the comments,
 - browse the day's top towns and the Mayor's town,
-- or keep playing in Free build on a random plot.
+- keep playing in Free build on a random plot,
+- or join the subreddit so tomorrow's plot shows up in your feed.
 
 ## Why it's Reddit-y
 
@@ -53,7 +54,7 @@ After building, you get one results card: your score and medal, the percentile o
 - **Daily content is generated, not hand-written.** The plot, tile order and rule are all generated from the day number, so the game never runs out of puzzles.
 - **Balance by simulation.** A script plays 90 generated days with a naive bot and the Mayor. Automated tests check that scores fall in a good range, that skill matters (the Mayor beats the naive bot by 39%), and that no tile or rule dominates.
 - **Custom art.** Every tile is a hand-built SVG in a warm "storybook diorama" style, with bundled fonts, full light and dark mode, and reduced-motion support.
-- 169 automated tests, plus a local browser preview with a mock server for fast iteration on the UI.
+- 174 automated tests, plus a local browser preview with a mock server for fast iteration on the UI.
 
 ## Challenges
 

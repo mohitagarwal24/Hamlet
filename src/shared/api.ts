@@ -65,6 +65,11 @@ export type SplashResponse = {
   todayPostId: string | null;
 };
 
+/** Whether the player already joined this subreddit through the game. */
+export type CommunityResponse = { joined: boolean };
+/** `joined: false` means Reddit didn't subscribe them; the game opens the subreddit instead. */
+export type JoinResponse = { joined: boolean };
+
 export type ErrorResponse = { status: 'error'; message: string };
 
 /** A town finished while logged out, submitted after logging in. */

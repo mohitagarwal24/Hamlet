@@ -64,6 +64,7 @@ This means every day has a real target, even if you're the first person to play.
 - **Top towns:** look at the three best towns of the day and the Mayor's town.
 - **Share my town:** after you see a preview and confirm, a Wordle-style emoji grid of your town is posted from your account as a reply under the app's pinned "Share your hamlet here" comment.
 - **Streaks:** play on consecutive days to build one.
+- **Join the subreddit:** a separate **Join** button on the results card subscribes you to the subreddit, only when you tap it. Until Reddit approves the app, it opens the subreddit instead so you can tap Join there.
 - **Logged-out players can play** a practice run. If they log in after finishing, their town is saved and counts for their streak, but it isn't ranked (they could see the whole tile sequence).
 - **Free build:** unscored practice on a random plot after you finish the daily.
 
@@ -79,10 +80,10 @@ Hamlet has no settings to configure and uses no outside services.
 
 ## Data and privacy
 
-- For each player, Hamlet stores their Reddit user id and username, their placements and score for each day, and their streak.
+- For each player, Hamlet stores their Reddit user id and username, their placements and score for each day, their streak, and whether they joined the subreddit from the game.
 - Player data expires automatically 30 days after it was last updated. Each day's leaderboard expires 30 days after that day.
 - When a Hamlet post is deleted, everything Hamlet stored about that post is removed.
-- Hamlet only comments from a player's account when they tap **Post reply** after seeing exactly what will be posted.
+- Hamlet only comments from a player's account when they tap **Post reply** after seeing exactly what will be posted, and only subscribes them when they tap **Join**.
 
 ## Fair play
 

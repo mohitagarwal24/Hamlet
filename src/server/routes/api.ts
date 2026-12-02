@@ -4,12 +4,14 @@ import { context, reddit } from '@devvit/web/server';
 import type {
   ClaimRequest,
   ClaimResponse,
+  CommunityResponse,
   ErrorResponse,
   GameStateResponse,
   PlaceRequest,
   PlaceResponse,
   PreviewResultsRequest,
   ResultsResponse,
+  JoinResponse,
   ShareResponse,
   SplashResponse,
 } from '../../shared/api';
@@ -18,6 +20,7 @@ import { RULES } from '../../shared/game/rulesOfDay';
 import { shareText } from '../../shared/game/share';
 import { applyPlacements } from '../../shared/game/board';
 import type { PuzzleRecord } from '../../shared/game/types';
+import { hasJoined, joinSubreddit } from '../core/community';
 import { getPuzzleRecord, resolveDayForPost } from '../core/days';
 import { buildPreviewResults, buildResults, recordFinishedRun } from '../core/leaderboard';
 import { claimRun, getRun, placeTile } from '../core/runs';
@@ -181,6 +184,29 @@ api.post('/share', async (c) => {
   } catch (error) {
     console.error('POST /api/share failed', error);
     return fail(c, 500, 'Could not post your town');
+  }
+});
+
+api.get('/community', async (c) => {
+  try {
+    const userId = context.userId ?? null;
+    return c.json<CommunityResponse>({ joined: userId ? await hasJoined(store, userId) : false });
+  } catch (error) {
+    console.error('GET /api/community failed', error);
+    return fail(c, 500, 'Could not load the community');
+  }
+});
+
+/** Devvit user action: only ever called from the player's own tap on "Join r/…". */
+api.post('/join', async (c) => {
+  try {
+    const userId = context.userId ?? null;
+    if (!userId) return c.json<JoinResponse>({ joined: false });
+    const joined = await joinSubreddit(store, userId, () => reddit.subscribeToCurrentSubreddit());
+    return c.json<JoinResponse>({ joined });
+  } catch (error) {
+    console.error('POST /api/join failed', error);
+    return fail(c, 500, 'Could not join right now');
   }
 });
 

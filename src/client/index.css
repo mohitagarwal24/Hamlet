@@ -72,7 +72,7 @@ body {
 }
 
 .game-layout.is-finished {
-  --board-size: max(170px, min(calc(100vw - 96px), calc(100dvh - 480px), 340px));
+  --board-size: max(170px, min(calc(100vw - 96px), calc(100dvh - 536px), 340px));
 }
 
 .font-display {

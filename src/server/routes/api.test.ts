@@ -20,6 +20,7 @@ const h = vi.hoisted(() => {
       id: 't1_thread',
       distinguish: async () => {},
     })),
+    subscribeToCurrentSubreddit: vi.fn(async () => {}),
   };
 });
 
@@ -30,7 +31,11 @@ const current = (): Store => {
 
 vi.mock('@devvit/web/server', () => ({
   context: h.ctx,
-  reddit: { getCurrentUsername: h.getCurrentUsername, submitComment: h.submitComment },
+  reddit: {
+    getCurrentUsername: h.getCurrentUsername,
+    submitComment: h.submitComment,
+    subscribeToCurrentSubreddit: h.subscribeToCurrentSubreddit,
+  },
   redis: {
     get: (k: string) => current().get(k),
     set: (k: string, v: string, o?: { nx?: boolean; expiration?: Date }) => current().set(k, v, o),
@@ -67,6 +72,7 @@ beforeEach(() => {
   h.ctx.username = 'alice';
   h.getCurrentUsername.mockClear();
   h.submitComment.mockClear();
+  h.subscribeToCurrentSubreddit.mockReset();
 });
 
 describe('POST /results/preview', () => {
@@ -141,5 +147,31 @@ describe('POST /share', () => {
     const second = await api.request('/share', json({}));
     expect(await second.json()).toEqual({ ok: false, reason: 'already_shared' });
     expect(h.submitComment.mock.calls.filter(([o]) => o.runAs === 'USER')).toHaveLength(1);
+  });
+});
+
+describe('joining the subreddit', () => {
+  const joined = async () => (await api.request('/community')).json();
+
+  it('subscribes the player only when they tap Join, then remembers it', async () => {
+    expect(await joined()).toEqual({ joined: false });
+    expect(h.subscribeToCurrentSubreddit).not.toHaveBeenCalled();
+    const res = await api.request('/join', json({}));
+    expect(await res.json()).toEqual({ joined: true });
+    expect(h.subscribeToCurrentSubreddit).toHaveBeenCalledTimes(1);
+    expect(await joined()).toEqual({ joined: true });
+  });
+
+  it('reports not joined when Reddit refuses, so the game can open the subreddit instead', async () => {
+    h.subscribeToCurrentSubreddit.mockRejectedValueOnce(new Error('permission not granted'));
+    expect(await (await api.request('/join', json({}))).json()).toEqual({ joined: false });
+    expect(await joined()).toEqual({ joined: false });
+  });
+
+  it('never subscribes a logged-out visitor', async () => {
+    h.ctx.userId = undefined;
+    expect(await (await api.request('/join', json({}))).json()).toEqual({ joined: false });
+    expect(await joined()).toEqual({ joined: false });
+    expect(h.subscribeToCurrentSubreddit).not.toHaveBeenCalled();
   });
 });

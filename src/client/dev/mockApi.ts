@@ -84,6 +84,8 @@ const results = (score: number, yours: boolean): ResultsResponse => {
   };
 };
 
+let joined = false;
+
 export const httpApi: HamletApi = {
   getState: () => delay(state()),
   place: async ({ cell, turn }) => {
@@ -123,5 +125,11 @@ export const httpApi: HamletApi = {
       return delay({ ok: true, state: state() });
     }
     return delay({ ok: false, state: state() });
+  },
+  community: () => delay({ joined: joined || params.get('member') === '1' }),
+  // ?joinFails=1 acts like an unapproved app: Reddit won't subscribe anyone but the owner.
+  join: () => {
+    joined = params.get('joinFails') !== '1';
+    return delay({ joined });
   },
 };

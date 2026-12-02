@@ -1,7 +1,9 @@
 import type {
   ClaimRequest,
   ClaimResponse,
+  CommunityResponse,
   GameStateResponse,
+  JoinResponse,
   PlaceRequest,
   PlaceResponse,
   PreviewResultsRequest,
@@ -18,6 +20,8 @@ export type HamletApi = {
   getSplash(): Promise<SplashResponse>;
   share(): Promise<ShareResponse>;
   claim(r: ClaimRequest): Promise<ClaimResponse>;
+  community(): Promise<CommunityResponse>;
+  join(): Promise<JoinResponse>;
 };
 
 const request = async <T>(path: string, body?: unknown): Promise<T> => {
@@ -39,4 +43,6 @@ export const httpApi: HamletApi = {
   getSplash: () => request<SplashResponse>('/api/splash'),
   share: () => request<ShareResponse>('/api/share', {}),
   claim: (r) => request<ClaimResponse>('/api/claim', r),
+  community: () => request<CommunityResponse>('/api/community'),
+  join: () => request<JoinResponse>('/api/join', {}),
 };
