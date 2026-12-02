@@ -3,3 +3,6 @@ node_modules
 dist
 .env
 .superpowers
+
+# Private working notes (submission checklist, progress log)
+notes/
