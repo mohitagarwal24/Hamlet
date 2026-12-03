@@ -51,7 +51,7 @@ r/Devvit now collects feedback through a form, and its weekly Feedback Friday po
 
 **Image card (optional):** a screenshot from your phone, or `catalog-fallback.png` from this folder.
 
-**Then give feedback on 3–5 other developers' games.** On their request, choose **Feedback → Give Feedback**. Write at least 100 characters across two of the prompts, with at least 20 in each, to earn a point on the weekly "Top Feedback Givers" list. That list is probably what the hackathon's **Devvit Helper Award** looks at, and helpful comments also earn you karma.
+**Then give feedback on 3–5 other developers' games.** On their request, choose **Feedback → Give Feedback**. The form has three sections: **What is good**, **What is great** and **What could be even better**. Write at least 100 characters across two of them, with at least 20 in each, to earn a point on the weekly "Top Feedback Givers" list. It also earns karma and goodwill. (The hackathon's **Devvit Helpers** prize is for helping other developers resolve questions in the Devvit Discord and r/devvit, so answering questions counts most there.)
 
 ### 3. r/GamesOnReddit
 
