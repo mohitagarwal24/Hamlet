@@ -83,21 +83,33 @@ This is Reddit's own subreddit for games played on Reddit. Read its rules first,
 
 ### 4. r/playmygame
 
-This subreddit is for free, playable games, and it allows one post per game per month. Read its rules first, and use its title format if it has one.
+This subreddit is for free, playable games. It allows one post per game per month and requires its template below. After posting, add the platform flair (choose the web/browser one).
 
 **Title:** Hamlet – a 2-minute daily village puzzle you play right on Reddit (free, browser and app)
 
 **Body:**
 
-> **Hamlet** is a tiny daily puzzle. Every day, everyone gets the same 5×5 plot and the same 15 tiles in the same order. Place them one at a time, with no undo, then see how your village compares with everyone who played today.
+> **Game Title:** Hamlet
 >
-> - **Play free, in your browser or the Reddit app:** https://www.reddit.com/r/MakeHamlet (open the pinned post)
-> - About 2 minutes a day. A new plot every day at 00:00 UTC.
-> - No account needed for a practice run. Log in to save your score and streak.
+> **Playable Link:** https://www.reddit.com/r/MakeHamlet (today's game is the pinned post at the top; a new one appears every day at 00:00 UTC)
 >
-> **What I'd love feedback on:** was it clear how to play, did any tile feel useless, and would you come back tomorrow?
+> **Platform:** Web browser (desktop and mobile) and the Reddit app on iOS and Android. It runs inside Reddit, so there's nothing to install.
 >
-> Made for Reddit's Game of the Day hackathon.
+> **Description:**
+> Hamlet is a tiny daily puzzle about building a village. Every day there's a new 5×5 plot, and everyone gets the same terrain and the same 15 tiles in the same order. You place them one at a time: Cottages, Trees, Fields, Mills, Wells and Markets. Each tile scores from its neighbours. Cottages love Trees but hate Mills, Mills need Fields, Wells serve Cottages, and Markets want variety.
+>
+> Tap a square to preview it first: floating numbers show exactly what every nearby tile would gain or lose. Tap again to build. There's no undo, and you only see the next two tiles, so every placement is a small gamble.
+>
+> Each day also has a twist rule, like Market Day (Markets score double) or Lantern Night (+5 for each completely filled row). The puzzle is solved in advance by "the Mayor", and you earn Bronze, Silver or Gold depending on how close you get, or you can try to beat it outright.
+>
+> When you finish, you see how your town compares with everyone who played that day, browse the top towns, and can share your village as an emoji grid in the comments. A game takes about two minutes, and streaks reward coming back daily. Logged out, you can play a practice run. Log in to save your score and streak.
+>
+> **Free to Play Status:**
+> - [x] Free to play
+> - [ ] Demo/Key available
+> - [ ] Paid (Allowed only on Tuesdays with [TT] in the title)
+>
+> **Involvement:** I'm the solo developer. I designed Hamlet and built it on Reddit's developer platform (Devvit) for Reddit's Game of the Day hackathon, with help from an AI coding assistant, including the code that draws the tile art. I'd love feedback: was it clear how to play, did any tile feel useless, and would you come back tomorrow?
 
 ---
 
