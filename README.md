@@ -12,6 +12,8 @@ A run takes about two minutes. You can't undo a placement, so think before you b
 4. **Tap the same square again, or press Build, to place it.** There is no undo.
 5. After 15 tiles, see your score, your medal and how you did against everyone who played today.
 
+Tap **?** next to the title at any time for a short rules sheet: every tile's points, today's rule and the medal targets.
+
 "Next to" always means sharing an edge (up, down, left or right). Diagonals never count. **Rocks** and the **Pond** are already on the plot; you can't build on them.
 
 ### Tiles
@@ -62,7 +64,7 @@ This means every day has a real target, even if you're the first person to play.
 - **One shared puzzle a day.** A new Hamlet post appears automatically every day at 00:00 UTC.
 - **Results compared with everyone who played today:** your percentile, a chart of all scores, and your rank.
 - **Top towns:** look at the three best towns of the day and the Mayor's town.
-- **Share my town:** after you see a preview and confirm, a Wordle-style emoji grid of your town is posted from your account as a reply under the app's pinned "Share your hamlet here" comment.
+- **Share my town:** one tap on the results card posts a Wordle-style emoji grid of your town from your account, as a reply under the app's pinned "Share your hamlet here" comment. The caption under the button says which account it posts as, and nothing is posted unless you tap it (Devvit's rules don't allow posting automatically).
 - **Streaks:** play on consecutive days to build one.
 - **Join the subreddit:** a separate **Join** button on the results card subscribes you to the subreddit, only when you tap it. Until Reddit approves the app, it opens the subreddit instead so you can tap Join there.
 - **Logged-out players can play** a practice run. If they log in after finishing, their town is saved and counts for their streak, but it isn't ranked (they could see the whole tile sequence).

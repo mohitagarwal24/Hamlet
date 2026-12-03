@@ -15,6 +15,7 @@ mkdirSync(outDir, { recursive: true });
 const EXPORTS = [
   ['subreddit-icon', 1], // 300×300
   ['subreddit-banner', 2], // 2160×256 (2× the 1080×128 minimum, stays sharp)
+  ['subreddit-mobile-banner', 2], // 1600×480, Reddit's recommended mobile banner size
   ['catalog-icon', 1], // 512×512 promotional icon
   ['catalog-fallback', 1], // 1500×1000, Reddit's recommended featuring size
   ['catalog-tile', 1], // 560×256, Reddit's recommended tile size

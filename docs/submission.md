@@ -1,6 +1,6 @@
 # Hamlet: Devpost submission draft
 
-> Fill in the three links marked TODO after uploading and playtesting. Replace the preview screenshots in `docs/screenshots/` with real ones from Reddit if you can. The current ones come from the local preview, which uses made-up community scores.
+> Fill in the link marked TODO once the video is up. Replace the preview screenshots in `docs/screenshots/` with real ones from Reddit if you can. The current ones come from the local preview, which uses made-up community scores.
 
 **Project name:** Hamlet
 
@@ -10,7 +10,7 @@ Build a tiny village every day. Same plot, same 15 tiles, same twist rule for ev
 **Links**
 - App listing: https://developers.reddit.com/apps/hamlet-daily
 - Test subreddit (public, under 200 members): https://www.reddit.com/r/MakeHamlet
-- Demo post: TODO `https://www.reddit.com/r/MakeHamlet/comments/<post-id>` (today's pinned Hamlet post)
+- Demo post: https://www.reddit.com/r/MakeHamlet/comments/1ybpbya/hamlet_4_fishing_day/ (old daily posts stay playable; the newest one is always pinned in the subreddit)
 - Video (optional, under 1 minute, filmed on the device it runs on, **public** on YouTube or Vimeo): TODO
 
 ---
@@ -27,6 +27,7 @@ Each day, a new Hamlet post appears in the subreddit. Everyone gets the same 5×
 - **Preview before you commit.** Tap a square and floating numbers show how many points every affected tile would gain or lose. Tap again to build. There's no undo.
 - **Six tiles, one line each.** Cottages love Trees and hate Mills, Mills need Fields, Wells serve Cottages, and Markets want variety.
 - **A rule of the day** changes the best strategy, such as "Market Day: Markets score double" or "Lantern Night: +5 for each filled row".
+- **Rules one tap away.** A **?** beside the title opens a short sheet with every tile's points, today's rule and the medal targets, without leaving the game.
 - **The Mayor.** Each day's puzzle is solved in advance by a beam search, and your medal (Bronze, Silver, Gold, or "Out-built the Mayor!") depends on how close you get. There's a real goal even if you're the first person to play.
 
 After building, you get one results card: your score and medal, the percentile of villagers you out-built, a chart of everyone's scores, your streak, and a countdown to tomorrow's plot. From there you can:
@@ -39,7 +40,7 @@ After building, you get one results card: your score and medal, the percentile o
 ## Why it's Reddit-y
 
 - **Built around the community, not about Reddit.** Every result is compared with the people who played the same plot today, and the top towns invite comparison and discussion.
-- **The comment thread becomes a gallery.** "Post my town" shares a readable emoji grid of your village, so the daily post fills with towns to compare and argue about.
+- **The comment thread becomes a gallery.** "Share my town" posts a readable emoji grid of your village, so the daily post fills with towns to compare and argue about.
 - **Native daily rhythm.** A scheduled job creates a new post every day at 00:00 UTC. Old posts stay playable, and their feed preview points to today's hamlet.
 - **Open to everyone.** Logged-out visitors can play a practice run. If they log in afterwards, their finished town is saved to their streak (unranked, to keep the leaderboard fair).
 
@@ -54,7 +55,7 @@ After building, you get one results card: your score and medal, the percentile o
 - **Daily content is generated, not hand-written.** The plot, tile order and rule are all generated from the day number, so the game never runs out of puzzles.
 - **Balance by simulation.** A script plays 90 generated days with a naive bot and the Mayor. Automated tests check that scores fall in a good range, that skill matters (the Mayor beats the naive bot by 39%), and that no tile or rule dominates.
 - **Custom art.** Every tile is a custom SVG, drawn in code, in a warm "storybook diorama" style, with bundled fonts, full light and dark mode, and reduced-motion support.
-- 174 automated tests, plus a local browser preview with a mock server for fast iteration on the UI.
+- 178 automated tests, plus a local browser preview with a mock server for fast iteration on the UI.
 
 ## Challenges
 

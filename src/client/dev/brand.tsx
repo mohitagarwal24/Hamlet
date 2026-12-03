@@ -78,6 +78,46 @@ export const Banner = () => (
   </div>
 );
 
+const Plot = ({ kinds, tilt, style }: { kinds: TileKind[]; tilt: number; style: CSSProperties }) => (
+  <div
+    style={{
+      position: 'absolute',
+      display: 'grid',
+      gridTemplateColumns: 'repeat(2, 52px)',
+      gap: 6,
+      padding: 8,
+      borderRadius: 18,
+      background: '#7fae5c',
+      boxShadow: 'inset 0 -5px 0 #5f8a43',
+      transform: `rotate(${tilt}deg)`,
+      ...style,
+    }}
+  >
+    {kinds.map((k, i) => (
+      <div key={i} style={{ width: 52, height: 52 }}>
+        <TileArt kind={k} />
+      </div>
+    ))}
+  </div>
+);
+
+/**
+ * Mobile banner, exported at 1600×480. The app crops the sides and puts the community
+ * icon and buttons over the edges, so the name sits in the centre and the plots are decoration.
+ */
+export const MobileBanner = () => (
+  <div style={{ width: 800, height: 240, background: PARCHMENT, position: 'relative', display: 'grid', placeItems: 'center' }}>
+    <Plot kinds={['tree', 'cottage', 'field', 'mill']} tilt={-6} style={{ left: 36, top: 57 }} />
+    <Plot kinds={['well', 'market', 'cottage', 'tree']} tilt={5} style={{ right: 36, top: 57 }} />
+    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
+      <Wordmark size={64} />
+      <span style={{ fontFamily: 'var(--font-body)', fontWeight: 800, fontSize: 16, color: '#6b5b47' }}>
+        A new tiny village every day
+      </span>
+    </div>
+  </div>
+);
+
 const REEL_FRAMES = reelLength(puzzle.tiles.length);
 
 /** Shown when the featuring video can't autoplay: the video's last frame. */
@@ -100,6 +140,9 @@ export const Brand = () => (
     </Frame>
     <Frame id="subreddit-banner" w={1080} h={128}>
       <Banner />
+    </Frame>
+    <Frame id="subreddit-mobile-banner" w={800} h={240}>
+      <MobileBanner />
     </Frame>
     <Frame id="catalog-icon" w={512} h={512}>
       <Icon size={512} />

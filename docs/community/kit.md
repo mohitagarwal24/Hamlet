@@ -17,6 +17,7 @@ Find these under **Mod Tools → General settings** and **Community appearance**
 | Topics (up to 3) | Gaming, and the closest puzzle or casual-games topics offered |
 | Icon | `subreddit-icon.png` (300×300) |
 | Banner | `subreddit-banner.png` (2160×256: double the 1080×128 minimum, so it stays sharp) |
+| Mobile banner | `subreddit-mobile-banner.png` (1600×480, Reddit's recommended size). The app crops the sides, so the name sits in the centre. |
 
 **Description** (fits Reddit's 500-character limit):
 
@@ -77,32 +78,23 @@ Post this yourself and **pin it in the second slot**. Hamlet uses the first slot
 
 **Body:**
 
-> **Hamlet is a tiny village puzzle with a new plot every day.** Everyone gets the same plot and the same 15 tiles in the same order.
+> **Same plot, same 15 tiles, for everyone. A new hamlet every day.**
 >
-> **How to play**
-> 1. Open today's pinned Hamlet post and tap **Build today's hamlet**.
-> 2. You'll see the tile to place now and the next two. Tap any tile to read its rule.
-> 3. Tap a square to preview: green and red numbers show what each tile would gain or lose.
-> 4. Tap the same square again (or **Build**) to place it. **There is no undo.**
-> 5. After 15 tiles you get your score, your medal, and how you did against everyone who played today.
+> 1. Open today's pinned post and tap **Build today's hamlet**.
+> 2. Tap a square to preview its points. Tap it again to build. **No undo.**
+> 3. After 15 tiles, see your medal and how your town compares with everyone else's.
 >
-> **Tiles** ("next to" means sharing an edge; diagonals don't count)
-> - **Cottage:** +2 per Tree next to it, −2 per Mill next to it
-> - **Tree:** +1 per Tree next to it
-> - **Field:** +3 if next to a Mill
-> - **Mill:** +2 per Field next to it
-> - **Well:** +2 per Cottage next to it
-> - **Market:** +2 per different kind of tile next to it
+> **Need the rules mid-game?** Tap **?** next to the title for every tile's points and today's twist.
 >
-> **Rule of the day:** each day has one twist, like *Market Day* (Markets score double) or *Lantern Night* (+5 per completely filled row). Check the chip at the top of the game.
+> **Medals:** Bronze, Silver and Gold for 50%, 70% and 85% of the Mayor's score. The Mayor solves each day's puzzle in advance. Beat it to out-build the Mayor.
 >
-> **Medals:** each day's puzzle is solved in advance by "the Mayor". Get 50% of the Mayor's score for Bronze, 70% for Silver, 85% for Gold, or beat it to **Out-build the Mayor**.
+> **Share your town** with the button at the end. It goes under the pinned comment on that day's post.
 >
-> **Share your town:** after you finish, tap **Share my town in the comments**. You'll see exactly what will be posted before it goes up.
+> **No spoilers:** never reveal the tile order (rule 2).
 >
-> **No spoilers:** never post the tile order, or hints about which tiles are coming. Everyone should get to discover them.
->
-> Found a bug or have an idea? Post it with the **Bug** or **Idea** flair.
+> Bug or idea? Post it with the **Bug** or **Idea** flair.
+
+**Adding the video:** on desktop, choose **Text**, paste the title and body, then use the editor's image/video button to put `catalog-featuring.mp4` at the top. The 12-second clip shows a hamlet being built, so newcomers get the idea before reading. If the button isn't there, post the video as an **Images & Video** post with the same title, and add the body as text under the video if Reddit offers a text field, or as your first comment. Reddit can't swap a video after posting, so to use your own phone recording later, post again and re-pin.
 
 ---
 
