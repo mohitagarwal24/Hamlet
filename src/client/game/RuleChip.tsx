@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { RULES } from '../../shared/game/rulesOfDay';
 import type { RuleId } from '../../shared/game/types';
 
@@ -21,11 +21,21 @@ export const InfoIcon = ({ size = 15 }: { size?: number }) => (
 
 export const RuleChip = ({ rule }: { rule: RuleId }) => {
   const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open]);
   return (
     <div className="relative">
+      {/* Tapping anywhere else only closes the popover; it never reaches the board underneath. */}
+      {open && <div className="fixed inset-0 z-20" aria-hidden="true" onClick={() => setOpen(false)} />}
       <button
         type="button"
-        className="flex min-h-[36px] items-center gap-1 whitespace-nowrap rounded-full px-2.5 text-[13px] font-bold min-[400px]:gap-1.5 min-[400px]:px-3 min-[400px]:text-sm"
+        className="relative z-30 flex min-h-[36px] items-center gap-1 whitespace-nowrap rounded-full px-2.5 text-[13px] font-bold min-[400px]:gap-1.5 min-[400px]:px-3 min-[400px]:text-sm"
         style={{ background: 'var(--card)', border: '1.5px solid var(--line)' }}
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}

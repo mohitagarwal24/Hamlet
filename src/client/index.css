@@ -63,16 +63,69 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Full-screen game: centred, but scrolls instead of clipping on very short screens. */
+/*
+ * Full-screen game, centred. The whole frame is the scroller, so on the rare screen that is too
+ * short the scrollbar sits at the window's edge, not beside the game.
+ */
 .game-layout {
-  justify-content: safe center;
+  height: 100%;
   overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  gap: 12px;
+  padding: 12px 14px;
   --panel-width: min(calc(100vw - 28px), 460px);
   --board-size: min(calc(100vw - 28px), calc(100dvh - 300px), 460px);
 }
 
 .game-layout.is-finished {
   --board-size: max(170px, min(calc(100vw - 96px), calc(100dvh - 536px), 340px));
+}
+
+.game-header,
+.game-panel {
+  width: var(--panel-width);
+  flex-shrink: 0;
+}
+
+.game-board {
+  flex-shrink: 0;
+}
+
+/*
+ * Wide, short screens (Reddit's expanded view on a laptop, phones held sideways): board on the
+ * left, tray or results on the right, so nothing needs scrolling.
+ */
+@media (min-width: 640px) and (min-aspect-ratio: 3/2) {
+  .game-layout,
+  .game-layout.is-finished {
+    display: grid;
+    grid-template-columns: var(--board-size) var(--panel-width);
+    grid-template-areas:
+      'header header'
+      'board panel';
+    justify-content: center;
+    align-content: safe center;
+    column-gap: 28px;
+    --panel-width: 360px;
+    --board-size: min(calc(100dvh - 92px), calc(100vw - 416px), 460px);
+  }
+
+  .game-header {
+    grid-area: header;
+    width: auto;
+  }
+
+  .game-board {
+    grid-area: board;
+  }
+
+  .game-panel {
+    grid-area: panel;
+    align-self: center;
+  }
 }
 
 .font-display {
@@ -135,6 +188,7 @@ button:focus-visible {
   .anim-shimmer {
     background-image: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.55) 50%, transparent 70%);
     background-size: 250% 100%;
+    background-repeat: no-repeat;
     animation: shimmer 1.6s ease-out 0.4s both;
   }
   .anim-pop {

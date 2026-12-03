@@ -55,7 +55,8 @@ After building, you get one results card: your score and medal, the percentile o
 - **Daily content is generated, not hand-written.** The plot, tile order and rule are all generated from the day number, so the game never runs out of puzzles.
 - **Balance by simulation.** A script plays 90 generated days with a naive bot and the Mayor. Automated tests check that scores fall in a good range, that skill matters (the Mayor beats the naive bot by 39%), and that no tile or rule dominates.
 - **Custom art.** Every tile is a custom SVG, drawn in code, in a warm "storybook diorama" style, with bundled fonts, full light and dark mode, and reduced-motion support.
-- 178 automated tests, plus a local browser preview with a mock server for fast iteration on the UI.
+- **Fits without scrolling.** On phones the game is one column; on wide screens, like Reddit's expanded view on a laptop, the board sits beside the tray and results. Tapping a tile shows its details over the tray instead of pushing the page down.
+- 181 automated tests, plus a local browser preview with a mock server for fast iteration on the UI.
 
 ## Challenges
 

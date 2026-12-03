@@ -28,7 +28,8 @@ const loadPlacements = (): number[] => {
 let placements = loadPlacements();
 
 const rng = mulberry32(day * 7919);
-export const DEV_FAKE_SCORES: number[] = Array.from({ length: 40 }, () =>
+// ?alone=1 previews a day where nobody else has played yet.
+export const DEV_FAKE_SCORES: number[] = Array.from({ length: params.get('alone') === '1' ? 0 : 40 }, () =>
   Math.round(mayor.score * (0.4 + rng() * 0.55))
 );
 const fakeTown = greedyPlay(puzzle).placements;
@@ -71,7 +72,7 @@ const results = (score: number, yours: boolean): ResultsResponse => {
     mayorScore: mayor.score,
     mayorPlacements: mayor.placements,
     players: yours ? all.length : DEV_FAKE_SCORES.length,
-    percentile: Math.round((100 * lower) / DEV_FAKE_SCORES.length),
+    percentile: DEV_FAKE_SCORES.length ? Math.round((100 * lower) / DEV_FAKE_SCORES.length) : null,
     histogram,
     yourBucket: bucketOf(score),
     streak: yours ? 4 : 0,

@@ -1,6 +1,10 @@
-type HistogramProps = { buckets: { bucket: number; count: number }[]; yours: number };
+import { padBuckets } from './chartBuckets';
+import type { Bucket } from './chartBuckets';
 
-export const Histogram = ({ buckets, yours }: HistogramProps) => {
+type HistogramProps = { buckets: Bucket[]; yours: number };
+
+export const Histogram = ({ buckets: raw, yours }: HistogramProps) => {
+  const buckets = padBuckets(raw);
   const max = Math.max(1, ...buckets.map((b) => b.count));
   const first = buckets[0];
   const last = buckets[buckets.length - 1];

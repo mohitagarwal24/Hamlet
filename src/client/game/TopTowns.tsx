@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import type { GameStateResponse, ResultsResponse } from '../../shared/api';
 import { MiniBoard } from './MiniBoard';
 
@@ -8,8 +9,24 @@ export const TopTowns = ({ s, results: r, onClose }: TopTownsProps) => {
     ...r.topTowns.map((t) => ({ name: `u/${t.username}`, score: t.score, placements: t.placements, mayor: false })),
     { name: 'The Mayor', score: r.mayorScore, placements: r.mayorPlacements, mayor: true },
   ];
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+
   return (
-    <div className="fixed inset-0 z-40 flex items-end justify-center p-3 sm:items-center" style={{ background: 'rgba(20, 16, 10, 0.45)' }} role="dialog" aria-label="Top towns">
+    <div
+      className="fixed inset-0 z-40 flex items-end justify-center p-3 sm:items-center"
+      style={{ background: 'rgba(20, 16, 10, 0.45)' }}
+      role="dialog"
+      aria-label="Top towns"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
       <div className="card anim-slide-up flex max-h-[92dvh] w-full max-w-[460px] flex-col gap-3 overflow-y-auto p-4">
         <div className="flex items-center justify-between">
           <h2 className="font-display text-xl font-bold">Today’s finest hamlets</h2>

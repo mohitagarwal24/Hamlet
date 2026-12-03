@@ -23,7 +23,13 @@ const HowToPlaySheet = ({ rule, onClose }: { rule: RuleId; onClose: () => void }
   }, [onClose]);
 
   return (
-    <div className="fixed inset-0 z-40 flex items-end justify-center p-3 sm:items-center" style={{ background: 'rgba(20, 16, 10, 0.45)' }}>
+    <div
+      className="fixed inset-0 z-40 flex items-end justify-center p-3 sm:items-center"
+      style={{ background: 'rgba(20, 16, 10, 0.45)' }}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
       <div className="card anim-slide-up flex max-h-[92dvh] w-full max-w-[460px] flex-col gap-3 overflow-y-auto p-4" role="dialog" aria-modal="true" aria-label="How to play">
         <div className="flex items-center justify-between">
           <h2 className="font-display text-xl font-bold">How to play</h2>

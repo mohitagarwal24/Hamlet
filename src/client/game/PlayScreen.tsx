@@ -5,6 +5,7 @@ import { previewPlacement } from '../../shared/game/score';
 import { TILE_INFO } from '../../shared/game/tiles';
 import type { TileKind } from '../../shared/game/types';
 import { inspectInfo } from './inspect';
+import type { InspectInfo } from './inspect';
 import { Board } from './Board';
 import { CoachMarks } from './CoachMarks';
 import { boardOf, currentTile, upcoming } from './gameState';
@@ -26,6 +27,40 @@ type PlayScreenProps = {
   finishedPanel: ReactNode;
 };
 
+/**
+ * Details of a tapped tile. It covers the tray (or the top of the results) instead of pushing the
+ * layout down, so looking at a tile never makes the page scroll. Tap it to close.
+ */
+const InspectCard = ({ info, onClose, className }: { info: InspectInfo; onClose: () => void; className: string }) => (
+  <button
+    type="button"
+    className={`card anim-pop z-10 flex flex-col justify-center overflow-hidden px-3 py-2 text-left text-sm ${className}`}
+    style={{ borderColor: 'var(--gold)', borderWidth: 2 }}
+    onClick={onClose}
+    aria-label={`${info.name} details. Tap to close.`}
+  >
+    <span className="flex w-full items-baseline justify-between gap-2">
+      <span>
+        <span className="font-display text-base font-bold">{info.name}</span>
+        {info.points !== null ? (
+          <>
+            {' '}
+            · scoring <b>{info.points}</b> now
+          </>
+        ) : (
+          ' · coming up'
+        )}
+      </span>
+      <span aria-hidden="true" className="text-xs font-bold" style={{ color: 'var(--ink-soft)' }}>
+        ✕
+      </span>
+    </span>
+    <span className="block leading-snug" style={{ color: 'var(--ink-soft)' }}>
+      {info.rule}
+    </span>
+  </button>
+);
+
 export const PlayScreen = ({ s, view, subtitle, inspect, onInspect, onTap, onBuild, coach, finishedPanel }: PlayScreenProps) => {
   const cells = useMemo(() => boardOf(s), [s]);
   const tile = currentTile(s);
@@ -45,10 +80,8 @@ export const PlayScreen = ({ s, view, subtitle, inspect, onInspect, onTap, onBui
   };
 
   return (
-    <main
-      className={`game-layout ${s.finished ? 'is-finished' : ''} mx-auto flex h-full max-w-[520px] flex-col items-center gap-3 px-[14px] pb-3 pt-3`}
-    >
-      <header className="flex items-center justify-between" style={{ width: 'var(--panel-width)' }}>
+    <main className={`game-layout ${s.finished ? 'is-finished' : ''}`}>
+      <header className="game-header flex items-center justify-between">
         <div className="flex items-center gap-1">
           <div className="flex flex-col">
             <span className="font-display text-2xl font-bold leading-none">Hamlet</span>
@@ -62,53 +95,42 @@ export const PlayScreen = ({ s, view, subtitle, inspect, onInspect, onTap, onBui
         <ScorePill score={s.score} delta={preview?.delta ?? null} />
       </header>
 
-      <Board
-        cells={cells}
-        selected={view.selected}
-        ghost={tile}
-        preview={preview}
-        lastPlaced={view.lastPlaced}
-        highlight={inspect}
-        onTap={(cell) => {
-          setQueueTile(null);
-          onTap(cell);
-        }}
-      />
+      <div className="game-board">
+        <Board
+          cells={cells}
+          selected={view.selected}
+          ghost={tile}
+          preview={preview}
+          lastPlaced={view.lastPlaced}
+          highlight={inspect}
+          onTap={(cell) => {
+            setQueueTile(null);
+            onTap(cell);
+          }}
+        />
+      </div>
 
-      <section className="flex flex-col gap-2" style={{ width: 'var(--panel-width)' }}>
+      <section className="game-panel flex flex-col gap-2">
         {view.error && (
           <p className="rounded-xl px-3 py-2 text-sm font-bold" style={{ background: 'var(--card)', color: 'var(--neg)' }}>
             {view.error}
           </p>
         )}
-        {info && (
-          <button type="button" className="card px-3 py-2 text-left text-sm" onClick={clearInspect}>
-            <span className="font-display font-bold">{info.name}</span>
-            {info.points !== null ? (
-              <>
-                {' '}
-                · scoring <b>{info.points}</b> now
-              </>
-            ) : (
-              ' · coming up'
-            )}
-            <span className="block" style={{ color: 'var(--ink-soft)' }}>
-              {info.rule}
-            </span>
-          </button>
-        )}
         {tile ? (
           <>
             {coach && <CoachMarks selected={view.selected !== null} placed={s.placements.length} />}
-            <TileTray
-              current={tile}
-              next={upcoming(s)}
-              left={s.totalTiles - s.placements.length}
-              onInspect={(kind) => {
-                onInspect(null);
-                setQueueTile((k) => (k === kind ? null : kind));
-              }}
-            />
+            <div className="relative">
+              <TileTray
+                current={tile}
+                next={upcoming(s)}
+                left={s.totalTiles - s.placements.length}
+                onInspect={(kind) => {
+                  onInspect(null);
+                  setQueueTile((k) => (k === kind ? null : kind));
+                }}
+              />
+              {info && <InspectCard info={info} onClose={clearInspect} className="absolute inset-0" />}
+            </div>
             <button type="button" className="btn-primary w-full" disabled={view.selected === null || view.pending} onClick={onBuild}>
               {view.selected === null
                 ? `Tap a square to place the ${TILE_INFO[tile].name}`
@@ -116,7 +138,10 @@ export const PlayScreen = ({ s, view, subtitle, inspect, onInspect, onTap, onBui
             </button>
           </>
         ) : (
-          finishedPanel
+          <div className="relative">
+            {finishedPanel}
+            {info && <InspectCard info={info} onClose={clearInspect} className="absolute inset-x-0 top-0 min-h-[100px]" />}
+          </div>
         )}
       </section>
     </main>
