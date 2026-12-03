@@ -58,63 +58,90 @@ export const Icon = ({ size }: { size: number }) => (
   </div>
 );
 
-const STRIP: TileKind[] = ['tree', 'cottage', 'field', 'mill', 'cottage', 'well', 'market', 'tree', 'cottage', 'field', 'tree'];
+const KINDS: Record<string, TileKind> = { T: 'tree', C: 'cottage', F: 'field', M: 'mill', W: 'well', K: 'market' };
 
-export const Banner = () => (
-  <div style={{ width: 1080, height: 128, background: PARCHMENT, display: 'flex', alignItems: 'center', gap: 18, padding: '0 28px' }}>
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 4, flexShrink: 0 }}>
-      <Wordmark size={44} />
-      <span style={{ fontFamily: 'var(--font-body)', fontWeight: 800, fontSize: 13, color: '#6b5b47' }}>
-        A new tiny village every day
-      </span>
-    </div>
-    <div style={{ display: 'flex', gap: 8, marginLeft: 'auto', padding: 10, borderRadius: 18, background: '#7fae5c', boxShadow: 'inset 0 -5px 0 #5f8a43' }}>
-      {STRIP.map((k, i) => (
-        <div key={i} style={{ width: 54, height: 54 }}>
-          <TileArt kind={k} />
-        </div>
-      ))}
-    </div>
-  </div>
-);
-
-const Plot = ({ kinds, tilt, style }: { kinds: TileKind[]; tilt: number; style: CSSProperties }) => (
+/**
+ * Banners are a stretch of village board with a signpost in the middle. Reddit crops banners to
+ * different shapes (subreddit header, mobile app, r/Devvit feedback card), always around the
+ * centre, so the name sits on the sign and the tiles are decoration that can be cut anywhere.
+ * Each layout row is one character per plot: T C F M W K = tile, "." = empty plot.
+ */
+const VillageBoard = ({ layout, tile, gap }: { layout: string[]; tile: number; gap: number }) => (
   <div
     style={{
       position: 'absolute',
-      display: 'grid',
-      gridTemplateColumns: 'repeat(2, 52px)',
-      gap: 6,
-      padding: 8,
-      borderRadius: 18,
+      inset: 0,
+      display: 'flex',
+      flexDirection: 'column',
+      justifyContent: 'center',
+      alignItems: 'center',
+      gap,
       background: '#7fae5c',
-      boxShadow: 'inset 0 -5px 0 #5f8a43',
-      transform: `rotate(${tilt}deg)`,
-      ...style,
     }}
   >
-    {kinds.map((k, i) => (
-      <div key={i} style={{ width: 52, height: 52 }}>
-        <TileArt kind={k} />
+    {layout.map((row, r) => (
+      <div key={r} style={{ display: 'flex', gap }}>
+        {[...row].map((ch, c) => {
+          const kind = KINDS[ch];
+          return (
+            <div
+              key={c}
+              style={{
+                width: tile,
+                height: tile,
+                borderRadius: tile * 0.24,
+                background: kind ? 'transparent' : '#9cc678',
+                boxShadow: kind ? undefined : 'inset 0 3px 0 rgba(0,0,0,0.08), inset 0 -2px 0 #b2d690',
+              }}
+            >
+              {kind && <TileArt kind={kind} />}
+            </div>
+          );
+        })}
       </div>
     ))}
   </div>
 );
 
-/**
- * Mobile banner, exported at 1600×480. The app crops the sides and puts the community
- * icon and buttons over the edges, so the name sits in the centre and the plots are decoration.
- */
+const Signpost = ({ wordmark, tagline, padding }: { wordmark: number; tagline: number; padding: string }) => (
+  <div
+    style={{
+      position: 'relative',
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: 'center',
+      gap: wordmark * 0.08,
+      padding,
+      borderRadius: wordmark * 0.45,
+      background: PARCHMENT,
+      border: '2px solid #e2cfa4',
+      boxShadow: '0 5px 0 #c9b384, 0 12px 28px rgba(40, 30, 10, 0.28)',
+    }}
+  >
+    <Wordmark size={wordmark} />
+    <span style={{ fontFamily: 'var(--font-body)', fontWeight: 800, fontSize: tagline, color: '#6b5b47', whiteSpace: 'nowrap' }}>
+      A new tiny village every day
+    </span>
+  </div>
+);
+
+/** Desktop banner, exported at 2160×256. The sign fits the middle ~75px, so it survives wide headers that crop top and bottom. */
+export const Banner = () => (
+  <div style={{ width: 1080, height: 128, position: 'relative', display: 'grid', placeItems: 'center', overflow: 'hidden' }}>
+    <VillageBoard tile={50} gap={6} layout={['TC.FMT.......KCT.CT', 'CWCF.C.......T.CWMF']} />
+    <Signpost wordmark={42} tagline={11.5} padding="3px 32px 5px" />
+  </div>
+);
+
+/** Mobile banner, exported at 1600×480. The app crops the sides, so only the sign matters. */
 export const MobileBanner = () => (
-  <div style={{ width: 800, height: 240, background: PARCHMENT, position: 'relative', display: 'grid', placeItems: 'center' }}>
-    <Plot kinds={['tree', 'cottage', 'field', 'mill']} tilt={-6} style={{ left: 36, top: 57 }} />
-    <Plot kinds={['well', 'market', 'cottage', 'tree']} tilt={5} style={{ right: 36, top: 57 }} />
-    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
-      <Wordmark size={64} />
-      <span style={{ fontFamily: 'var(--font-body)', fontWeight: 800, fontSize: 16, color: '#6b5b47' }}>
-        A new tiny village every day
-      </span>
-    </div>
+  <div style={{ width: 800, height: 240, position: 'relative', display: 'grid', placeItems: 'center', overflow: 'hidden' }}>
+    <VillageBoard
+      tile={50}
+      gap={6}
+      layout={['TC.F......K.CT', 'CWCM......CTW.', '.CTF......FMCK', 'TTC........FTC']}
+    />
+    <Signpost wordmark={64} tagline={16} padding="10px 44px 12px" />
   </div>
 );
 
