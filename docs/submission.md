@@ -9,8 +9,8 @@ Build a tiny village every day. Same plot, same 15 tiles, same twist rule for ev
 
 **Links**
 - App listing: https://developers.reddit.com/apps/hamlet-daily
-- Test subreddit (public, under 200 members): TODO `https://www.reddit.com/r/<your-test-sub>`
-- Demo post: TODO `https://www.reddit.com/r/<your-test-sub>/comments/<post-id>`
+- Test subreddit (public, under 200 members): https://www.reddit.com/r/MakeHamlet
+- Demo post: TODO `https://www.reddit.com/r/MakeHamlet/comments/<post-id>` (today's pinned Hamlet post)
 - Video (optional, under 1 minute, filmed on the device it runs on, **public** on YouTube or Vimeo): TODO
 
 ---
