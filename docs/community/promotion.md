@@ -25,7 +25,7 @@ Send this on WhatsApp, Discord, X, LinkedIn or wherever your friends are. It nee
 >
 > Every day, everyone gets the same plot and the same 15 tiles. You place them one at a time, with no undo, then see how your village compares with everyone else's. It takes about 2 minutes.
 >
-> Play here: https://www.reddit.com/r/MakeHamlet (open the pinned post and tap "Build today's hamlet")
+> Play here: https://www.reddit.com/r/MakeHamlet (open the pinned post and tap "Build today's hamlet". Log in to save your score and streak.)
 >
 > It's my entry for Reddit's Game of the Day hackathon, so it would really help if you played for the next few days and shared your town in the comments. Honest feedback welcome!
 
@@ -49,6 +49,8 @@ r/Devvit now collects feedback through a form, and its weekly Feedback Friday po
 > 2. Tap a square to preview it: green and red numbers show what each tile would gain or lose.
 > 3. Tap the same square again to build. There's no undo.
 > 4. After 15 tiles, see your medal and rank, and share your town in the comments.
+>
+> Stuck at any point? Tap **?** next to the title for every tile's points and today's rule.
 
 **Text card, "What I'd love feedback on":**
 
