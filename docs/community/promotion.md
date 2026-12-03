@@ -35,36 +35,21 @@ r/Devvit now collects feedback through a form, and its weekly Feedback Friday po
 
 1. On r/Devvit, open the subreddit menu (⋯) and choose **Request App Feedback**.
 2. Choose **Game** and paste today's Hamlet post link.
-3. Fill in these fields:
+3. Fill in these fields. The form shows "Feedback wanted for <Title>", so the title is just the name.
 
 **Title:** Hamlet
 
-**Developer context:**
+**Context card:**
 
-> Hamlet is my entry for the Game of the Day hackathon: a 2-minute daily village puzzle. Everyone gets the same 5×5 plot and the same 15 tiles in the same order. You see the current tile and the next two, tap a square to preview the points, and there's no undo. Results compare you with everyone who played today and with "the Mayor", a solver that plays each day in advance.
+> My Game of the Day hackathon entry: a 2-minute daily village puzzle. Everyone gets the same 5×5 plot and the same 15 tiles. Tap a square to preview the points, tap again to build. No undo. Then see how your town compares with everyone today.
 
-**Text card, "How to play":**
+**Text card, "Feedback I'd love":**
 
-> 1. Tap **Build today's hamlet**.
-> 2. Tap a square to preview it: green and red numbers show what each tile would gain or lose.
-> 3. Tap the same square again to build. There's no undo.
-> 4. After 15 tiles, see your medal and rank, and share your town in the comments.
->
-> Stuck at any point? Tap **?** next to the title for every tile's points and today's rule.
+> - Did you get it within your first two tiles?
+> - Did any tile or daily rule feel unfair or useless?
+> - Would you play again tomorrow?
 
-**Text card, "What I'd love feedback on":**
-
-> - Did you understand the game within your first two tiles?
-> - Did any tile or rule of the day feel unfair or useless?
-> - Phone or desktop: did anything look off, or need scrolling?
-> - Would you come back tomorrow? Why or why not?
-
-**Text card, "Good to know":**
-
-> - Logged out, you can play a practice run. Log in to save your score and streak.
-> - The app isn't published yet, so the "Join" button opens the subreddit instead of joining for you.
-
-**Image card:** `catalog-fallback.png` from this folder, or a real screenshot from your phone.
+**Image card (optional):** a screenshot from your phone, or `catalog-fallback.png` from this folder.
 
 **Then give feedback on 3–5 other developers' games.** On their request, choose **Feedback → Give Feedback**. Write at least 100 characters across two of the prompts, with at least 20 in each, to earn a point on the weekly "Top Feedback Givers" list. That list is probably what the hackathon's **Devvit Helper Award** looks at, and helpful comments also earn you karma.
 
@@ -79,7 +64,9 @@ This is Reddit's own subreddit for games played on Reddit. Read its rules first,
 
 **Your first comment under it:**
 
-> Hi! I made Hamlet for Reddit's Game of the Day hackathon. Each day everyone gets the same plot and the same 15 tiles. You see the next two, preview the points, and there's no undo, about two minutes in all. I'd love to hear what felt confusing or unfair, and whether you'd play again tomorrow.
+> Made this for Reddit's Game of the Day hackathon. Same plot and 15 tiles for everyone, no undo, about 2 minutes. Feedback very welcome!
+
+If a moderator removes the post, read the removal reason and the rules before reposting, and crosspost **that day's** pinned post, not an older one.
 
 ### 4. r/playmygame
 
