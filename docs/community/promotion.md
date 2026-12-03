@@ -8,6 +8,7 @@ The examples say **r/MakeHamlet**. If you stay on r/hamlet_daily_dev, replace it
 
 - **Until judging ends (Dec 16), keep the subreddit under 200 members.** Unpublished apps only work in subreddits under 200 members, and the hackathon requires it for the demo. Stop promoting at about 150 and check the member count after each post. Do only Part 1 before Dec 16; Part 2 is for after you publish.
 - **One post per community, a day apart.** Posting the same text in several subreddits at once looks like spam to Reddit's filters.
+- **Reddit's spam filter bans new accounts that spread one link.** In this hackathon, an entrant who shared their game link in three subreddits had their account suspended and both demo subreddits banned under Rule 2, days before the deadline. With a low-karma account, post the link in **at most one new subreddit every few days**, never the same text twice, and get most players from the off-Reddit channels in "Part 1b" below.
 - **Your account has very little karma,** so some subreddits hide your posts automatically. After posting, open the subreddit's "New" tab in a private window. If your post isn't there, send the moderators a short, polite message asking them to approve it.
 - **Reply to every comment within a day.** Never ask for upvotes.
 - **Link the subreddit** in text posts, because it always has today's game pinned. **Crosspost the daily post** where crossposting is normal.
@@ -97,6 +98,27 @@ This subreddit is for free, playable games. It allows one post per game per mont
 > - [ ] Paid (Allowed only on Tuesdays with [TT] in the title)
 >
 > **Involvement:** I'm the solo developer. I designed Hamlet and built it on Reddit's developer platform (Devvit) for Reddit's Game of the Day hackathon, with help from an AI coding assistant, including the code that draws the tile art. I'd love feedback: was it clear how to play, did any tile feel useless, and would you come back tomorrow?
+
+### Part 1b: off-Reddit channels (no spam risk, use any time)
+
+**Hackathon forum play-swap** (Devpost → Discussions → Post a new discussion topic). Other entrants need players too.
+
+> **Title:** Play-swap: I'll play your daily game if you play mine
+>
+> Hi all! Most of us need real players before judging, so let's help each other. Reply with your demo post link and I'll play your game and leave honest feedback.
+>
+> Mine is **Hamlet**, a 2-minute daily village puzzle: same plot and 15 tiles for everyone, tap to preview, tap again to build, no undo. Play it here: https://www.reddit.com/r/MakeHamlet (the pinned post). If you play, sharing your town with the button at the end helps a lot. Good luck everyone!
+
+**Devpost Discord, Feedback Thursdays** (https://discord.gg/devpost, in the feedback channel on Thursdays):
+
+> Feedback Thursday 🏡 **Hamlet**, a 2-minute daily village puzzle that runs on Reddit. Same plot and 15 tiles for everyone, tap a square to preview, tap again to build, no undo. https://www.reddit.com/r/MakeHamlet (pinned post). I'd love to know if it was clear within your first two tiles. Happy to play yours in return!
+
+**Devvit Discord** (https://developers.reddit.com/discord): post the same message in its channel for sharing apps or feedback (check that channel's pinned rules first). Answering other people's questions there also counts toward the Devvit Helpers prize.
+
+**X / LinkedIn / Instagram:** attach `catalog-featuring.mp4`.
+
+> I built Hamlet for Reddit's Game of the Day hackathon: a tiny daily village puzzle you play right inside Reddit. Same plot, same 15 tiles for everyone, no undo, two minutes. Today's plot: https://www.reddit.com/r/MakeHamlet
+> #gamedev #indiedev #buildinpublic
 
 ---
 
