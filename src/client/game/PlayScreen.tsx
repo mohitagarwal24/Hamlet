@@ -10,6 +10,7 @@ import { CoachMarks } from './CoachMarks';
 import { boardOf, currentTile, upcoming } from './gameState';
 import type { GameView } from './gameState';
 import { RuleChip } from './RuleChip';
+import { HowToPlayButton } from './HowToPlay';
 import { ScorePill } from './ScorePill';
 import { TileTray } from './TileTray';
 
@@ -48,11 +49,14 @@ export const PlayScreen = ({ s, view, subtitle, inspect, onInspect, onTap, onBui
       className={`game-layout ${s.finished ? 'is-finished' : ''} mx-auto flex h-full max-w-[520px] flex-col items-center gap-3 px-[14px] pb-3 pt-3`}
     >
       <header className="flex items-center justify-between" style={{ width: 'var(--panel-width)' }}>
-        <div className="flex flex-col">
-          <span className="font-display text-2xl font-bold leading-none">Hamlet</span>
-          <span className="text-xs font-bold" style={{ color: 'var(--ink-soft)' }}>
-            {subtitle}
-          </span>
+        <div className="flex items-center gap-1">
+          <div className="flex flex-col">
+            <span className="font-display text-2xl font-bold leading-none">Hamlet</span>
+            <span className="text-xs font-bold" style={{ color: 'var(--ink-soft)' }}>
+              {subtitle}
+            </span>
+          </div>
+          <HowToPlayButton rule={s.rule} />
         </div>
         <RuleChip rule={s.rule} />
         <ScorePill score={s.score} delta={preview?.delta ?? null} />

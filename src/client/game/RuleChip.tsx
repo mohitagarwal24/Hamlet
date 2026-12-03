@@ -25,14 +25,17 @@ export const RuleChip = ({ rule }: { rule: RuleId }) => {
     <div className="relative">
       <button
         type="button"
-        className="flex min-h-[36px] items-center gap-1.5 rounded-full px-3 text-sm font-bold"
+        className="flex min-h-[36px] items-center gap-1 whitespace-nowrap rounded-full px-2.5 text-[13px] font-bold min-[400px]:gap-1.5 min-[400px]:px-3 min-[400px]:text-sm"
         style={{ background: 'var(--card)', border: '1.5px solid var(--line)' }}
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
       >
         <SunIcon />
         {RULES[rule].name}
-        <InfoIcon />
+        {/* Narrow phones: the "?" beside the title covers this, and the name must stay on one line. */}
+        <span className="hidden min-[400px]:inline-flex">
+          <InfoIcon />
+        </span>
       </button>
       {open && (
         <div
