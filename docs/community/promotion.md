@@ -113,7 +113,13 @@ This subreddit is for free, playable games. It allows one post per game per mont
 
 > Feedback Thursday 🏡 **Hamlet**, a 2-minute daily village puzzle that runs on Reddit. Same plot and 15 tiles for everyone, tap a square to preview, tap again to build, no undo. https://www.reddit.com/r/MakeHamlet (pinned post). I'd love to know if it was clear within your first two tiles. Happy to play yours in return!
 
-**Devvit Discord** (https://developers.reddit.com/discord): post the same message in its channel for sharing apps or feedback (check that channel's pinned rules first). Answering other people's questions there also counts toward the Devvit Helpers prize.
+**Devvit Discord** (https://developers.reddit.com/discord): post this in its channel for sharing apps or feedback (check that channel's pinned rules first). Answering other people's questions there also counts toward the Devvit Helpers prize.
+
+> 🏡 **Hamlet**, my Game of the Day entry: a 2-minute daily village puzzle. Everyone gets the same 5×5 plot and the same 15 tiles. Tap a square to preview the points, tap again to build, no undo.
+>
+> Play: https://www.reddit.com/r/MakeHamlet (today's plot is the pinned post)
+>
+> Did it make sense within your first two tiles? Drop your game below and I'll play it and leave feedback too!
 
 **X / LinkedIn / Instagram:** attach `catalog-featuring.mp4`.
 
@@ -126,8 +132,8 @@ One per day, in this order. Before each one, check r/MakeHamlet's member count; 
 
 | Day | Subreddit | Why it fits | Rules that matter |
 |---|---|---|---|
-| Fri Dec 4 | r/GamesOnReddit | Reddit's own games crowd | Repost: section 3 above |
-| Sat Dec 5 | r/SideProject | Makers giving feedback; AI-built projects are common | No written rules. Must read as "here's what I made, what do you think", not an ad. Post 13:00–16:00 UTC (6:30–9:30 PM IST) |
+| Fri Dec 4 (done) | r/SideProject | Makers giving feedback; AI-built projects are common | No written rules. Must read as "here's what I made, what do you think", not an ad. Post 13:00–16:00 UTC (6:30–9:30 PM IST) |
+| Sat Dec 5 | r/GamesOnReddit | Reddit's own games crowd | Repost: section 3 above |
 | Sun Dec 6 | r/alphaandbetausers | People who sign up to test new things | No written rules. Put the stage and platform in the title and ask testers specific questions |
 | Mon Dec 7 | r/buildinpublic | Build stories and lessons | "No self-promotion without context": tell the story, link at the end |
 | Tue Dec 8 | r/IndieDev | Indie game developers | Only written rule is about capsule-art comparisons. Video or GIF posts do best. Some members dislike AI-built games, so disclose it up front |
@@ -140,7 +146,7 @@ One per day, in this order. Before each one, check r/MakeHamlet's member count; 
 - **r/selfpromotion:** needs 20 karma. Come back later.
 - **r/puzzlevideogames:** couldn't check its rules, and members there have asked for fewer developer posts.
 
-#### r/SideProject (Sat Dec 5)
+#### r/SideProject (posted Fri Dec 4)
 
 Image post: attach a screenshot from your phone (or `catalog-fallback.png`), then add this text.
 
