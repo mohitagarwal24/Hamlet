@@ -8,7 +8,7 @@ The examples say **r/MakeHamlet**. If you stay on r/hamlet_daily_dev, replace it
 
 - **Until judging ends (Dec 16), keep the subreddit under 200 members.** Unpublished apps only work in subreddits under 200 members, and the hackathon requires it for the demo. Stop promoting at about 150 and check the member count after each post. Do only Part 1 before Dec 16; Part 2 is for after you publish.
 - **One post per community, a day apart.** Posting the same text in several subreddits at once looks like spam to Reddit's filters.
-- **Reddit's spam filter bans new accounts that spread one link.** In this hackathon, an entrant who shared their game link in three subreddits had their account suspended and both demo subreddits banned under Rule 2, days before the deadline. With a low-karma account, post the link in **at most one new subreddit every few days**, never the same text twice, and get most players from the off-Reddit channels in "Part 1b" below.
+- **Reddit's spam filter bans new accounts that spread one link.** In this hackathon, an entrant who shared their game link in three subreddits had their account suspended and both demo subreddits banned under Rule 2, days before the deadline. With a low-karma account, post the link in **at most one new subreddit a day** (the schedule in "Part 1c"), never the same text twice, and get most players from the off-Reddit channels in "Part 1b" below. If a post disappears from a subreddit's New tab without a moderator's note, Reddit's filter caught it: post nothing new for two days.
 - **Your account has very little karma,** so some subreddits hide your posts automatically. After posting, open the subreddit's "New" tab in a private window. If your post isn't there, send the moderators a short, polite message asking them to approve it.
 - **Reply to every comment within a day.** Never ask for upvotes.
 - **Link the subreddit** in text posts, because it always has today's game pinned. **Crosspost the daily post** where crossposting is normal.
@@ -120,6 +120,115 @@ This subreddit is for free, playable games. It allows one post per game per mont
 > I built Hamlet for Reddit's Game of the Day hackathon: a tiny daily village puzzle you play right inside Reddit. Same plot, same 15 tiles for everyone, no undo, two minutes. Today's plot: https://www.reddit.com/r/MakeHamlet
 > #gamedev #indiedev #buildinpublic
 
+### Part 1c: more subreddits (rules checked Dec 4, account at 15 karma)
+
+One per day, in this order. Before each one, check r/MakeHamlet's member count; if it's near 150, stop. The big communities here (r/SideProject has 920K members) can bring a lot of joins at once.
+
+| Day | Subreddit | Why it fits | Rules that matter |
+|---|---|---|---|
+| Fri Dec 4 | r/GamesOnReddit | Reddit's own games crowd | Repost: section 3 above |
+| Sat Dec 5 | r/SideProject | Makers giving feedback; AI-built projects are common | No written rules. Must read as "here's what I made, what do you think", not an ad. Post 13:00–16:00 UTC (6:30–9:30 PM IST) |
+| Sun Dec 6 | r/alphaandbetausers | People who sign up to test new things | No written rules. Put the stage and platform in the title and ask testers specific questions |
+| Mon Dec 7 | r/buildinpublic | Build stories and lessons | "No self-promotion without context": tell the story, link at the end |
+| Tue Dec 8 | r/IndieDev | Indie game developers | Only written rule is about capsule-art comparisons. Video or GIF posts do best. Some members dislike AI-built games, so disclose it up front |
+| Wed Dec 9 | r/CozyGamers | Cozy-game players, the closest audience to Hamlet | Developers may post only under the sub's developer rules (linked from rule 4). Showcase posts are Wednesdays only; screenshots at most once a week. Read the developer rules first and skip it if they rule out AI-assisted games |
+
+**Don't post in:**
+
+- **r/WebGames:** rule 11 bans games an AI helped make, and breaking it gets you banned.
+- **r/IndieGaming:** rule 6 asks games that "heavily utilize or rely on" generative AI not to post at all.
+- **r/selfpromotion:** needs 20 karma. Come back later.
+- **r/puzzlevideogames:** couldn't check its rules, and members there have asked for fewer developer posts.
+
+#### r/SideProject (Sat Dec 5)
+
+Image post: attach a screenshot from your phone (or `catalog-fallback.png`), then add this text.
+
+**Title:** I built a 2-minute daily village puzzle that runs inside Reddit, and everyone gets the same 15 tiles
+
+**Body:**
+
+> Hamlet is a tiny daily puzzle. Every day there's a new 5×5 plot, and everyone gets the same terrain and the same 15 tiles in the same order. You place them one at a time with no undo, then see how your village compares with everyone who played that day.
+>
+> Each tile scores from its neighbours: Cottages love Trees but hate Mills, Mills need Fields, Markets want variety. Tap a square first and floating numbers show what every nearby tile would gain or lose, so you can plan without memorising the rules.
+>
+> It runs inside Reddit, so there's nothing to install: https://www.reddit.com/r/MakeHamlet (today's plot is the pinned post).
+>
+> I made it for Reddit's Game of the Day hackathon, with help from an AI coding assistant. Two things I'd love feedback on:
+>
+> - Was it clear how to play within your first two tiles?
+> - Would you come back tomorrow, and what would make you?
+
+#### r/alphaandbetausers (Sun Dec 6)
+
+**Title:** [Web, Beta] Hamlet: a 2-minute daily village puzzle on Reddit, looking for first players
+
+**Body:**
+
+> Hamlet is a daily puzzle game that runs inside Reddit. Everyone gets the same 5×5 plot and 15 tiles, places them with no undo, and then compares towns. One game takes about 2 minutes.
+>
+> **Try it:** https://www.reddit.com/r/MakeHamlet (open the pinned post, then tap "Build today's hamlet"). It works on desktop, mobile web and the Reddit app. Logged out, you get a practice run.
+>
+> **What I'd like testers to check:**
+>
+> - Your device, and whether anything looked cut off or needed scrolling
+> - The moment you understood how scoring works, or whether you never did
+> - Whether the results screen (where you rank among today's players) made you want to play again
+>
+> I'll reply to every comment, and I'm happy to test your product in return.
+
+#### r/buildinpublic (Mon Dec 7)
+
+**Title:** Building a daily puzzle game that runs inside Reddit: 5 things my first playtests changed
+
+**Body:**
+
+> Hamlet is a 2-minute daily village puzzle for Reddit's Game of the Day hackathon. First commit Nov 30, playable on its own subreddit since Dec 3.
+>
+> What playtesting changed:
+>
+> 1. **Popups must close when you tap outside them.** I'd only added a ✕ button, and tapping outside is the first thing people try.
+> 2. **No scrolling on a laptop.** Reddit shows games in a short, wide frame, so on wide screens the tile tray now sits beside the board and the whole game fits.
+> 3. **Put details on top of what they explain.** Tapping a built tile used to show its rule below the tray and push the page down. Now it appears over the tray, and tapping it closes it.
+> 4. **Banners get centre-cropped.** My left-aligned title was cut off in some places Reddit shows the banner, so the sign moved to the middle.
+> 5. **Sharing has to be the player's choice.** Reddit's rules don't let a game post for you automatically, so "Share my town" is one tap that posts a reply from your account, with a caption that says so.
+>
+> Built with an AI coding assistant on Reddit's developer platform, Devvit (React, plus a small server with Redis). It's free to play: https://www.reddit.com/r/MakeHamlet
+>
+> If you try it: did you understand the scoring within your first two tiles?
+
+#### r/IndieDev (Tue Dec 8)
+
+Video post: upload `catalog-featuring.mp4`. Put the link in your first comment, not the post.
+
+**Title:** Hamlet: a 2-minute daily village puzzle where everyone gets the same 15 tiles
+
+**Your first comment:**
+
+> Every day there's one 5×5 plot and the same 15 tiles for everyone. You see the next two tiles, tap a square to preview the points, and tap again to build. No undo. At the end you see how your village ranks against everyone who played that day, and how close you got to "the Mayor", a score the game works out in advance.
+>
+> It's my entry for Reddit's Game of the Day hackathon and runs inside Reddit: https://www.reddit.com/r/MakeHamlet
+>
+> Disclosure: I built it with help from an AI coding assistant, including the code that draws the tile art.
+>
+> I'd love to hear which tile feels weakest. I'm still tuning the scores.
+
+If someone objects to the AI use, thank them for playing and leave it there. Don't argue.
+
+#### r/CozyGamers (Wed Dec 9, only if the developer rules allow it)
+
+Use the developer flair the rules ask for. Change the wording if the rules require a format.
+
+**Title:** I made a tiny cozy village puzzle you can play in 2 minutes a day
+
+**Body:**
+
+> Every day there's a new little plot, with a pond or a few rocks to build around, and everyone gets the same 15 tiles: cottages, trees, fields, mills, wells and markets. Cottages like being near trees, mills need fields, and markets want a bit of everything. There's no timer and no way to lose. You just build your village and see how it compares with everyone else's that day.
+>
+> It's free and plays right inside Reddit: https://www.reddit.com/r/MakeHamlet
+>
+> Disclosure: I made it with help from an AI coding assistant, including the code that draws the tile art.
+
 ---
 
 ## Part 2: after Dec 16, once the app is published
@@ -137,9 +246,9 @@ This subreddit requires gameplay media, flair, and no questions in the title.
 
 > Same plot and same tiles for everyone, and a new one every day. Place each tile with no undo, then see how your village stacks up. It plays right inside Reddit: r/MakeHamlet
 
-### 6. r/IndieGaming
+### 6. r/IndieGaming (probably skip)
 
-You can post here once every two weeks. **The AI disclosure line is required.**
+**Checked Dec 4:** its rule 6 asks games that "heavily utilize or rely on" generative AI not to post at all, and requires any AI use to be disclosed. Hamlet's code was written with an AI assistant, so a moderator may well remove it. Post only if you decide Hamlet doesn't fall under that rule. You can post here once every two weeks. **The AI disclosure line is required.**
 
 **Title:** I made a 2-minute daily puzzle: everyone builds a village from the same 15 tiles
 
