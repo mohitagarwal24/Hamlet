@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { RuleId } from '../../shared/game/types';
 import { howToPlay } from './howToPlay';
-import { isSoundOn, setSoundOn } from './sound';
 import { SunIcon } from './RuleChip';
 import { TileArt } from './TileArt';
 
@@ -12,38 +11,6 @@ export const HelpIcon = ({ size = 18 }: { size?: number }) => (
     <circle cx="12" cy="17.4" r="1.3" fill="var(--ink-soft)" />
   </svg>
 );
-
-const SpeakerIcon = ({ on }: { on: boolean }) => (
-  <svg width={20} height={20} viewBox="0 0 24 24" aria-hidden="true">
-    <path d="M3.5 9.2h3.8L12 5.4v13.2l-4.7-3.8H3.5z" fill="var(--ink-soft)" />
-    {on ? (
-      <path d="M15.2 9a4.2 4.2 0 0 1 0 6M17.8 6.6a7.6 7.6 0 0 1 0 10.8" fill="none" stroke="var(--ink-soft)" strokeWidth="2" strokeLinecap="round" />
-    ) : (
-      <path d="M15.5 9.5l5 5M20.5 9.5l-5 5" fill="none" stroke="var(--ink-soft)" strokeWidth="2" strokeLinecap="round" />
-    )}
-  </svg>
-);
-
-/** Sound on/off, remembered on this device. Lives here because the header has no room on phones. */
-const SoundToggle = () => {
-  const [on, setOn] = useState(isSoundOn);
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={on}
-      aria-label="Sound"
-      title={on ? 'Sound on' : 'Sound off'}
-      className="btn-quiet grid w-11 shrink-0 place-items-center"
-      onClick={() => {
-        setSoundOn(!on);
-        setOn(!on);
-      }}
-    >
-      <SpeakerIcon on={on} />
-    </button>
-  );
-};
 
 const HowToPlaySheet = ({ rule, onClose }: { rule: RuleId; onClose: () => void }) => {
   const help = howToPlay(rule);
@@ -66,12 +33,9 @@ const HowToPlaySheet = ({ rule, onClose }: { rule: RuleId; onClose: () => void }
       <div className="card anim-slide-up flex max-h-[92dvh] w-full max-w-[460px] flex-col gap-3 overflow-y-auto p-4" role="dialog" aria-modal="true" aria-label="How to play">
         <div className="flex items-center justify-between">
           <h2 className="font-display text-xl font-bold">How to play</h2>
-          <div className="flex gap-2">
-            <SoundToggle />
-            <button type="button" className="btn-quiet px-4" onClick={onClose}>
-              Close
-            </button>
-          </div>
+          <button type="button" className="btn-quiet px-4" onClick={onClose}>
+            Close
+          </button>
         </div>
 
         <ol className="flex flex-col gap-1 text-sm">

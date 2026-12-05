@@ -40,7 +40,7 @@ export const FreeBuild = ({ onExit }: { onExit: () => void }) => {
       dispatch({ type: 'select', cell });
       dispatch({ type: 'placeDone', state: next });
       // After the last tile's own sound has rung out.
-      if (next.finished) playFinish(null, 0.4);
+      if (next.finished) playFinish(null, 0.5);
     },
     [s]
   );
@@ -50,7 +50,7 @@ export const FreeBuild = ({ onExit }: { onExit: () => void }) => {
     <PlayScreen
       s={s}
       view={view}
-      subtitle="Free build · not scored"
+      subtitle="Free build · unscored"
       inspect={inspect}
       onInspect={setInspect}
       coach={false}

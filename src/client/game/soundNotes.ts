@@ -17,32 +17,36 @@ export const buildNotes = (delta: number): number[] => {
 };
 
 const FINISH_NOTES: Record<Medal, number[]> = {
-  none: [67, 72],
-  bronze: [72, 76, 79],
-  silver: [72, 76, 79, 84],
-  gold: [72, 76, 79, 84, 88],
-  mayor: [72, 76, 79, 84, 88, 91, 96],
+  none: [72, 76, 79],
+  bronze: [72, 76, 79, 84],
+  silver: [72, 76, 79, 84, 88],
+  gold: [72, 76, 79, 84, 88, 91],
+  mayor: [72, 76, 79, 84, 88, 91, 96, 100],
 };
 
-/** The finished town: a rising arpeggio, longer for a better medal. Free build (no medal) gets the short one. */
+/** The finished town: a rising bell run, longer for a better medal. Free build (no medal) gets the short one. */
 export const finishNotes = (medal: Medal | null): number[] => FINISH_NOTES[medal ?? 'none'];
+
+/** The chord the finishing run lands on, held underneath it (C major). */
+export const FINISH_CHORD = [60, 64, 67, 72];
 
 type PrefStorage = Pick<Storage, 'getItem' | 'setItem'>;
 
-export const SOUND_KEY = 'hamlet:sound';
+export const EFFECTS_KEY = 'hamlet:sound';
+export const MUSIC_KEY = 'hamlet:music';
 
-/** Sound is on unless the player turned it off on this device. */
-export const readSoundOn = (storage: PrefStorage): boolean => {
+/** Sound effects and music are both on unless the player turned them off on this device. */
+export const readPref = (storage: PrefStorage, key: string): boolean => {
   try {
-    return storage.getItem(SOUND_KEY) !== 'off';
+    return storage.getItem(key) !== 'off';
   } catch {
     return true;
   }
 };
 
-export const writeSoundOn = (storage: PrefStorage, on: boolean): void => {
+export const writePref = (storage: PrefStorage, key: string, on: boolean): void => {
   try {
-    storage.setItem(SOUND_KEY, on ? 'on' : 'off');
+    storage.setItem(key, on ? 'on' : 'off');
   } catch {
     // storage unavailable: the choice lasts until the game is closed
   }

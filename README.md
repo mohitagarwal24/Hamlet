@@ -31,7 +31,7 @@ A run takes about two minutes. You can't undo a placement, so think before you b
 4. **Tap the same square again, or press Build, to place it.** There is no undo.
 5. After 15 tiles, see your score, your medal and how you did against everyone who played today.
 
-Tap **?** beside the score at any time for a short rules sheet: every tile's points, today's rule and the medal targets. The speaker button at the top of that sheet turns the sound effects on or off (on by default, remembered on your device).
+Tap **?** beside the score at any time for a short rules sheet: every tile's points, today's rule and the medal targets. The speaker under the Hamlet title has separate switches for sound effects and music (both on by default, remembered on your device).
 
 "Next to" always means sharing an edge (up, down, left or right). Diagonals never count. **Rocks** and the **Pond** are already on the plot; you can't build on them.
 
@@ -87,7 +87,7 @@ This means every day has a real target, even if you're the first person to play.
 - **Streaks:** play on consecutive days to build one.
 - **Join the subreddit:** a separate **Join** button on the results card subscribes you to the subreddit, only when you tap it. Until Reddit approves the app, it opens the subreddit instead so you can tap Join there.
 - **Logged-out players can play** a practice run. If they log in after finishing, their town is saved and counts for their streak, but it isn't ranked (they could see the whole tile sequence).
-- **Sound:** soft wooden taps made in code (no audio files). Building plays a higher note the more points a tile gains and a low pair for a loss, and the finished town gets a chime that grows with your medal.
+- **Sound and music:** made in code (no audio files). Building plays a soft wooden tap that rises with the points a tile gains (a low pair for a loss), and the finished town gets a bell chime that grows with your medal. A slow, gentle tune plays underneath, never quite the same twice. Both start after your first tap.
 - **Free build:** unscored building on a random plot. Open it before your first tile of the day ("Try Free build first") or after you finish the daily.
 
 ## For moderators

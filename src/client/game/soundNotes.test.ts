@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Medal } from '../../shared/game/types';
-import { SOUND_KEY, buildNotes, finishNotes, midiToHz, readSoundOn, writeSoundOn } from './soundNotes';
+import { EFFECTS_KEY, MUSIC_KEY, buildNotes, finishNotes, midiToHz, readPref, writePref } from './soundNotes';
 
 const memory = (initial: Record<string, string> = {}) => {
   const data = new Map(Object.entries(initial));
@@ -64,19 +64,21 @@ describe('finishNotes', () => {
   });
 });
 
-describe('sound preference', () => {
-  it('is on by default and remembers off and on', () => {
+describe('sound preferences', () => {
+  it('are on by default and remember off and on, separately for effects and music', () => {
     const s = memory();
-    expect(readSoundOn(s)).toBe(true);
-    writeSoundOn(s, false);
-    expect(s.getItem(SOUND_KEY)).toBe('off');
-    expect(readSoundOn(s)).toBe(false);
-    writeSoundOn(s, true);
-    expect(readSoundOn(s)).toBe(true);
+    expect(readPref(s, EFFECTS_KEY)).toBe(true);
+    expect(readPref(s, MUSIC_KEY)).toBe(true);
+    writePref(s, MUSIC_KEY, false);
+    expect(s.getItem(MUSIC_KEY)).toBe('off');
+    expect(readPref(s, MUSIC_KEY)).toBe(false);
+    expect(readPref(s, EFFECTS_KEY)).toBe(true);
+    writePref(s, MUSIC_KEY, true);
+    expect(readPref(s, MUSIC_KEY)).toBe(true);
   });
 
-  it('stays on, without throwing, when storage is blocked', () => {
-    expect(readSoundOn(broken)).toBe(true);
-    expect(() => writeSoundOn(broken, false)).not.toThrow();
+  it('stay on, without throwing, when storage is blocked', () => {
+    expect(readPref(broken, EFFECTS_KEY)).toBe(true);
+    expect(() => writePref(broken, MUSIC_KEY, false)).not.toThrow();
   });
 });

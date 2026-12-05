@@ -13,6 +13,7 @@ import type { GameView } from './gameState';
 import { RuleChip } from './RuleChip';
 import { HowToPlayButton } from './HowToPlay';
 import { ScorePill } from './ScorePill';
+import { SoundButton } from './SoundButton';
 import { TileTray } from './TileTray';
 
 type PlayScreenProps = {
@@ -98,8 +99,12 @@ export const PlayScreen = ({
       <header className="game-header grid grid-cols-[1fr_minmax(0,auto)_1fr] items-center gap-1 min-[400px]:gap-2">
         <div className="flex flex-col justify-self-start">
           <span className="font-display text-2xl font-bold leading-none">Hamlet</span>
-          <span className="text-xs font-bold" style={{ color: 'var(--ink-soft)' }}>
-            {subtitle}
+          {/* The speaker sits beside the day, where the column has room: the right side has none to spare on phones. */}
+          <span className="mt-0.5 flex items-center gap-1.5">
+            <span className="text-xs font-bold" style={{ color: 'var(--ink-soft)' }}>
+              {subtitle}
+            </span>
+            <SoundButton />
           </span>
         </div>
         <div className="min-w-0 max-w-full justify-self-center">

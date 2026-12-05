@@ -10,7 +10,7 @@ import { JoinButton } from './game/JoinButton';
 import { savePendingTown } from './game/pendingTown';
 import { PlayScreen } from './game/PlayScreen';
 import { ResultsSheet } from './game/ResultsSheet';
-import { playFinish } from './game/sound';
+import { armMusic, playFinish } from './game/sound';
 import { TopTowns } from './game/TopTowns';
 import { useGame } from './game/useGame';
 import { useResults } from './game/useResults';
@@ -125,11 +125,12 @@ export const App = () => {
   const s = view.server;
   const { results, error } = useResults(s);
   const chimed = useRef(false);
+  useEffect(() => armMusic(), []);
   useEffect(() => {
     // The medal chime plays once, when the results for a town finished in this visit arrive.
     if (!justFinished || !results || chimed.current) return;
     chimed.current = true;
-    playFinish(results.medal);
+    playFinish(results.medal, 0.3);
   }, [justFinished, results]);
   const [mode, setMode] = useState<'daily' | 'free'>('daily');
   const [showTop, setShowTop] = useState(false);
@@ -155,7 +156,7 @@ export const App = () => {
       <PlayScreen
         s={s}
         view={view}
-        subtitle={`Day ${s.day}${s.loggedIn ? '' : ' · practice (not saved)'}`}
+        subtitle={`Day ${s.day}${s.loggedIn ? '' : ' · practice'}`}
         inspect={inspect}
         onInspect={setInspect}
         onTap={tap}
