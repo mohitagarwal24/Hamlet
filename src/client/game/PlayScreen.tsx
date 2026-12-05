@@ -25,6 +25,8 @@ type PlayScreenProps = {
   onBuild: () => void;
   coach: boolean;
   finishedPanel: ReactNode;
+  /** A small link under the Build button, e.g. to switch between the daily and Free build. */
+  modeLink?: { label: string; onClick: () => void } | null;
 };
 
 /**
@@ -61,7 +63,18 @@ const InspectCard = ({ info, onClose, className }: { info: InspectInfo; onClose:
   </button>
 );
 
-export const PlayScreen = ({ s, view, subtitle, inspect, onInspect, onTap, onBuild, coach, finishedPanel }: PlayScreenProps) => {
+export const PlayScreen = ({
+  s,
+  view,
+  subtitle,
+  inspect,
+  onInspect,
+  onTap,
+  onBuild,
+  coach,
+  finishedPanel,
+  modeLink = null,
+}: PlayScreenProps) => {
   const cells = useMemo(() => boardOf(s), [s]);
   const tile = currentTile(s);
   const preview = useMemo(
@@ -81,18 +94,21 @@ export const PlayScreen = ({ s, view, subtitle, inspect, onInspect, onTap, onBui
 
   return (
     <main className={`game-layout ${s.finished ? 'is-finished' : ''}`}>
-      <header className="game-header flex items-center justify-between">
-        <div className="flex items-center gap-1">
-          <div className="flex flex-col">
-            <span className="font-display text-2xl font-bold leading-none">Hamlet</span>
-            <span className="text-xs font-bold" style={{ color: 'var(--ink-soft)' }}>
-              {subtitle}
-            </span>
-          </div>
-          <HowToPlayButton rule={s.rule} />
+      {/* Equal side columns keep the rule chip centred over the board, whatever the title and score widths. */}
+      <header className="game-header grid grid-cols-[1fr_minmax(0,auto)_1fr] items-center gap-1 min-[400px]:gap-2">
+        <div className="flex flex-col justify-self-start">
+          <span className="font-display text-2xl font-bold leading-none">Hamlet</span>
+          <span className="text-xs font-bold" style={{ color: 'var(--ink-soft)' }}>
+            {subtitle}
+          </span>
         </div>
-        <RuleChip rule={s.rule} />
-        <ScorePill score={s.score} delta={preview?.delta ?? null} />
+        <div className="min-w-0 max-w-full justify-self-center">
+          <RuleChip rule={s.rule} />
+        </div>
+        <div className="flex items-center gap-1 justify-self-end min-[400px]:gap-1.5">
+          <HowToPlayButton rule={s.rule} />
+          <ScorePill score={s.score} delta={preview?.delta ?? null} />
+        </div>
       </header>
 
       <div className="game-board">
@@ -136,6 +152,16 @@ export const PlayScreen = ({ s, view, subtitle, inspect, onInspect, onTap, onBui
                 ? `Tap a square to place the ${TILE_INFO[tile].name}`
                 : `Build ${TILE_INFO[tile].name} here${preview ? ` (${preview.delta >= 0 ? '+' : '−'}${Math.abs(preview.delta)})` : ''}`}
             </button>
+            {modeLink && (
+              <button
+                type="button"
+                className="self-center px-2 py-0.5 text-sm font-bold underline underline-offset-2"
+                style={{ color: 'var(--ink-soft)' }}
+                onClick={modeLink.onClick}
+              >
+                {modeLink.label}
+              </button>
+            )}
           </>
         ) : (
           <div className="relative">

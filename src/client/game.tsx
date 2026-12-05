@@ -153,6 +153,11 @@ export const App = () => {
         onTap={tap}
         onBuild={buildSelected}
         coach
+        modeLink={
+          s.placements.length === 0 && !s.finished
+            ? { label: 'Try Free build first (not scored)', onClick: () => setMode('free') }
+            : null
+        }
         finishedPanel={
           <FinishedPanel
             s={s}

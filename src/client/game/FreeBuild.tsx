@@ -25,7 +25,7 @@ const freeState = (seed: number): GameStateResponse => {
 
 const randomSeed = (): number => 10_000 + Math.floor(Math.random() * 90_000);
 
-/** Unscored practice on a random plot, for players who want more after the daily. */
+/** Unscored building on a random plot, before or after the daily. */
 export const FreeBuild = ({ onExit }: { onExit: () => void }) => {
   const [view, dispatch] = useReducer(gameReducer, INITIAL_VIEW, (v) => ({ ...v, server: freeState(randomSeed()) }));
   const [inspect, setInspect] = useState<number | null>(null);
@@ -49,6 +49,7 @@ export const FreeBuild = ({ onExit }: { onExit: () => void }) => {
       inspect={inspect}
       onInspect={setInspect}
       coach={false}
+      modeLink={{ label: 'Back to today’s hamlet', onClick: onExit }}
       onTap={(cell) => {
         const r = onCellTap(view, cell);
         setInspect(r.kind === 'inspect' ? cell : null);

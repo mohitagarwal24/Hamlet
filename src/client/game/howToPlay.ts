@@ -21,7 +21,7 @@ export const howToPlay = (rule: RuleId): HowToPlay => {
     steps: [
       'Place the 15 tiles one at a time, in the order shown.',
       'Tap a square to preview its points. Tap again to build.',
-      'There’s no undo. "Next to" means sharing an edge.',
+      'There’s no undo. "Next to" means up, down, left or right, not diagonal.',
     ],
     tiles: TILE_KINDS.map((kind) => ({ kind, name: TILE_INFO[kind].name, rule: TILE_INFO[kind].rule })),
     rule: { name: RULES[rule].name, description: RULES[rule].description },

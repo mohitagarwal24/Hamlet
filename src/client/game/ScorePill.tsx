@@ -2,7 +2,7 @@ import { signed } from '../../shared/game/balance';
 
 export const ScorePill = ({ score, delta }: { score: number; delta: number | null }) => (
   <div
-    className="flex min-w-[60px] flex-col items-center rounded-2xl px-3 py-1"
+    className="flex min-w-[54px] flex-col items-center rounded-2xl px-2 py-1 min-[400px]:min-w-[60px] min-[400px]:px-3"
     style={{ background: 'var(--card)', border: '1.5px solid var(--line)' }}
     aria-live="polite"
   >

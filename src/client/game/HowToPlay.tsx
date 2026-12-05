@@ -80,7 +80,7 @@ const HowToPlaySheet = ({ rule, onClose }: { rule: RuleId; onClose: () => void }
   );
 };
 
-/** "?" next to the title: the rules in a short sheet, any time during play. */
+/** "?" beside the score: the rules in a short sheet, any time during play. */
 export const HowToPlayButton = ({ rule }: { rule: RuleId }) => {
   const [open, setOpen] = useState(false);
   return (

@@ -11,6 +11,8 @@ describe('howToPlay', () => {
   it('explains the loop in three short steps', () => {
     expect(help.steps).toHaveLength(3);
     expect(help.steps.join(' ')).toMatch(/no undo/i);
+    // Scoring only counts the four orthogonal neighbours, and players asked whether diagonals count.
+    expect(help.steps.join(' ')).toMatch(/up, down, left or right, not diagonal/i);
     for (const step of help.steps) expect(step.length).toBeLessThanOrEqual(80);
   });
 

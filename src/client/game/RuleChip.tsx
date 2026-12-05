@@ -30,19 +30,22 @@ export const RuleChip = ({ rule }: { rule: RuleId }) => {
     return () => window.removeEventListener('keydown', onKey);
   }, [open]);
   return (
-    <div className="relative">
+    <div className="relative max-w-full">
       {/* Tapping anywhere else only closes the popover; it never reaches the board underneath. */}
       {open && <div className="fixed inset-0 z-20" aria-hidden="true" onClick={() => setOpen(false)} />}
       <button
         type="button"
-        className="relative z-30 flex min-h-[36px] items-center gap-1 whitespace-nowrap rounded-full px-2.5 text-[13px] font-bold min-[400px]:gap-1.5 min-[400px]:px-3 min-[400px]:text-sm"
+        className="relative z-30 flex min-h-[36px] max-w-full items-center gap-1 overflow-hidden whitespace-nowrap rounded-full px-2 text-[13px] font-bold min-[400px]:gap-1.5 min-[400px]:px-3 min-[400px]:text-sm"
         style={{ background: 'var(--card)', border: '1.5px solid var(--line)' }}
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
       >
-        <SunIcon />
-        {RULES[rule].name}
-        {/* Narrow phones: the "?" beside the title covers this, and the name must stay on one line. */}
+        {/* Very narrow phones (under 360px) drop the sun, and a long name ends in … rather than pushing the score off-screen. */}
+        <span className="hidden shrink-0 min-[360px]:inline-flex">
+          <SunIcon />
+        </span>
+        <span className="min-w-0 truncate">{RULES[rule].name}</span>
+        {/* Narrow phones: the "?" beside the score covers this, and the name must stay on one line. */}
         <span className="hidden min-[400px]:inline-flex">
           <InfoIcon />
         </span>
