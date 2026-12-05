@@ -84,7 +84,7 @@ Post this yourself and **pin it in the second slot**. Hamlet uses the first slot
 > 2. Tap a square to preview its points. Tap it again to build. **No undo.**
 > 3. After 15 tiles, see your medal and how your town compares with everyone else's.
 >
-> **Need the rules mid-game?** Tap **?** next to the title for every tile's points and today's twist.
+> **Need the rules mid-game?** Tap **?** beside the score for every tile's points and today's twist.
 >
 > **Medals:** Bronze, Silver and Gold for 50%, 70% and 85% of the Mayor's score. The Mayor solves each day's puzzle in advance. Beat it to out-build the Mayor.
 >

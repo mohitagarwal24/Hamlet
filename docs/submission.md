@@ -2,6 +2,8 @@
 
 Paste-ready text for each field of the Devpost form, in the order the form asks for them. The text in quote blocks and under "About the project" is written for the judges. Everything else is instructions for you.
 
+**Project page:** https://devpost.com/software/hamlet
+
 **Deadline: Tue Dec 8, 6:00 pm PT (Wed Dec 9, 7:30 am IST).** Press **Submit** as soon as the required fields are filled in. A saved draft doesn't count, and you can keep editing a submitted project until the deadline.
 
 ---
@@ -36,7 +38,8 @@ Each day, a new Hamlet post appears in the subreddit. Everyone gets the same 5×
 - **Preview before you commit.** Tap a square and floating numbers show how many points every affected tile would gain or lose. Tap again to build. There's no undo.
 - **Six tiles, one line each.** Cottages love Trees and hate Mills, Mills need Fields, Wells serve Cottages, and Markets want variety.
 - **A rule of the day** changes the best strategy, such as "Market Day: Markets score double" or "Lantern Night: +5 for each filled row".
-- **Rules one tap away.** A **?** beside the title opens a short sheet with every tile's points, today's rule and the medal targets, without leaving the game.
+- **Rules one tap away.** A **?** beside the score opens a short sheet with every tile's points, today's rule and the medal targets, without leaving the game.
+- **Free build any time.** Before your first tile of the day, you can try a Free build on a random plot (not scored) to get a feel for the tiles, then come back to the daily.
 - **The Mayor.** Each day's puzzle is solved in advance by a beam search, and your medal (Bronze, Silver, Gold, or "Out-built the Mayor!") depends on how close you get. There's a real goal even if you're the first person to play.
 
 After building, you get one results card: your score and medal, the percentile of villagers you out-built, a chart of everyone's scores, your streak, and a countdown to tomorrow's plot. From there you can:
@@ -79,6 +82,8 @@ After building, you get one results card: your score and medal, the percentile o
 - **Popups must close when you tap outside them.** A ✕ button wasn't enough, because tapping outside is the first thing people try.
 - **Reddit's expanded view on a laptop is short and wide.** A one-column layout made people scroll, so wide screens now get two columns.
 - **Details belong on top of what they explain.** Tapping a built tile used to show its rule below the tray and push the page down. Now it appears over the tray.
+- **Say exactly what "next to" means.** A tester asked whether diagonal tiles count, so the rules now say "up, down, left or right, not diagonal".
+- **Let people warm up.** A tester lost points to early mistakes on their first day, so Free build is now one tap away before the daily starts.
 
 ## What's next
 
@@ -98,10 +103,11 @@ Type each one, then pick it from the suggestions or press Enter: `devvit` · `ty
 - https://www.reddit.com/r/MakeHamlet/comments/1ybpbya/hamlet_4_fishing_day/ (demo post, see "Demo post" below)
 - https://www.reddit.com/r/MakeHamlet
 - https://github.com/mohitagarwal24/Hamlet (public)
+- https://www.youtube.com/watch?v=GDRukxSFPT0 (video)
 
 ### Image gallery (3:2 looks best, under 5 MB each)
 
-The images in `docs/screenshots/` are from Dec 1, before the "?" sheet and the two-column layout, and use made-up community scores. Replace them with real screenshots from Reddit, in this order:
+Take real screenshots on Reddit and upload them in this order:
 
 1. **The post in your feed** (phone): the inline preview with "Build today's hamlet".
 2. **Placing a tile** with the floating preview numbers. Take it in **Free build** so it doesn't reveal a daily puzzle.
@@ -123,9 +129,9 @@ Must be **under 1 minute**, **real footage of the game on the device**, and **pu
 | 40–50 s | Tap "Share my town" and scroll the comments full of towns |
 | 50–55 s | (Optional) Laptop: the same game in the two-column layout |
 
-Record your real daily run in one take, trim the start and end, and upload it as **Public**. Paste the link here and in the TODO below.
+Record your real daily run in one take, trim the start and end, and upload it as **Public**.
 
-- Video: TODO
+- Video: https://www.youtube.com/watch?v=GDRukxSFPT0 (check it's set to **Public**, not Unlisted)
 
 ## 3. Additional info (hackathon questions)
 

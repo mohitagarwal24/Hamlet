@@ -1,8 +1,27 @@
 # Hamlet
 
+<p align="center"><img src="https://raw.githubusercontent.com/mohitagarwal24/Hamlet/main/docs/community/subreddit-banner.png" alt="Hamlet: a new tiny village every day" width="100%"></p>
+
 **A daily village puzzle for Reddit.** Every day, everyone gets the same small 5×5 plot and the same 15 tiles in the same order. Build your hamlet one tile at a time, then see how your town compares with the community's.
 
 A run takes about two minutes. You can't undo a placement, so think before you build.
+
+**▶ Play it:** [r/MakeHamlet](https://www.reddit.com/r/MakeHamlet) (today's plot is the pinned post) · **Video:** [Hamlet on YouTube](https://www.youtube.com/watch?v=GDRukxSFPT0) · **Devpost:** [devpost.com/software/hamlet](https://devpost.com/software/hamlet) · **App:** [developers.reddit.com/apps/hamlet-daily](https://developers.reddit.com/apps/hamlet-daily)
+
+<p align="center"><a href="https://www.youtube.com/watch?v=GDRukxSFPT0"><img src="https://img.youtube.com/vi/GDRukxSFPT0/maxresdefault.jpg" alt="Watch the Hamlet video on YouTube" width="560"></a><br><sub>▶ Watch Hamlet being played on a phone (YouTube)</sub></p>
+
+## Screenshots
+
+<table>
+  <tr>
+    <td align="center" width="25%"><img src="https://raw.githubusercontent.com/mohitagarwal24/Hamlet/main/docs/images/feed-post.jpg" alt="The daily Hamlet post in the Reddit feed, with a Build today's hamlet button" width="200"><br><sub>The daily post in your feed</sub></td>
+    <td align="center" width="25%"><img src="https://raw.githubusercontent.com/mohitagarwal24/Hamlet/main/docs/images/placing.jpg" alt="Placing a Cottage: a ghost tile shows +4 before you build" width="200"><br><sub>Tap a square to preview the points</sub></td>
+    <td align="center" width="25%"><img src="https://raw.githubusercontent.com/mohitagarwal24/Hamlet/main/docs/images/results.jpg" alt="Results card: 48 points, Silver medal, today's score chart and a Share my town button" width="200"><br><sub>Your medal and today's scores</sub></td>
+    <td align="center" width="25%"><img src="https://raw.githubusercontent.com/mohitagarwal24/Hamlet/main/docs/images/comments.jpg" alt="Players' towns shared as emoji grids under the pinned comment" width="200"><br><sub>Shared towns fill the comments</sub></td>
+  </tr>
+</table>
+
+<p align="center"><img src="https://raw.githubusercontent.com/mohitagarwal24/Hamlet/main/docs/images/desktop.png" alt="Hamlet on a laptop: the board beside the results card" width="100%"><br><sub>On a laptop, the board sits beside the tray and results, so nothing scrolls.</sub></p>
 
 ## How to play
 
@@ -12,7 +31,7 @@ A run takes about two minutes. You can't undo a placement, so think before you b
 4. **Tap the same square again, or press Build, to place it.** There is no undo.
 5. After 15 tiles, see your score, your medal and how you did against everyone who played today.
 
-Tap **?** next to the title at any time for a short rules sheet: every tile's points, today's rule and the medal targets.
+Tap **?** beside the score at any time for a short rules sheet: every tile's points, today's rule and the medal targets.
 
 "Next to" always means sharing an edge (up, down, left or right). Diagonals never count. **Rocks** and the **Pond** are already on the plot; you can't build on them.
 
@@ -68,7 +87,7 @@ This means every day has a real target, even if you're the first person to play.
 - **Streaks:** play on consecutive days to build one.
 - **Join the subreddit:** a separate **Join** button on the results card subscribes you to the subreddit, only when you tap it. Until Reddit approves the app, it opens the subreddit instead so you can tap Join there.
 - **Logged-out players can play** a practice run. If they log in after finishing, their town is saved and counts for their streak, but it isn't ranked (they could see the whole tile sequence).
-- **Free build:** unscored practice on a random plot after you finish the daily.
+- **Free build:** unscored building on a random plot. Open it before your first tile of the day ("Try Free build first") or after you finish the daily.
 
 ## For moderators
 
@@ -85,7 +104,7 @@ Hamlet has no settings to configure and uses no outside services.
 - For each player, Hamlet stores their Reddit user id and username, their placements and score for each day, their streak, and whether they joined the subreddit from the game.
 - Player data expires automatically 30 days after it was last updated. Each day's leaderboard expires 30 days after that day.
 - When a Hamlet post is deleted, everything Hamlet stored about that post is removed.
-- Hamlet only comments from a player's account when they tap **Post reply** after seeing exactly what will be posted, and only subscribes them when they tap **Join**.
+- Hamlet only comments from a player's account when they tap **Share my town in the comments** (the caption under the button names the account), and only subscribes them when they tap **Join**.
 
 ## Fair play
 
@@ -107,7 +126,8 @@ src/shared/game/   game engine, used by the client, the server and the simulatio
 src/server/core/   runs, streaks, leaderboard, daily posts (behind a small Store interface)
 src/server/routes/ /api/* endpoints, scheduler (daily post), moderator menu, install trigger
 src/client/        splash.html (inline feed preview) and game.html (full-screen game)
-scripts/           balance simulation and Playwright screenshot helper
+scripts/           balance simulation, artwork export and Playwright screenshot helper
+docs/              Devpost write-up, community posts and artwork, README images
 ```
 
 ### Commands
@@ -122,6 +142,8 @@ scripts/           balance simulation and Playwright screenshot helper
 | `npm run deploy` | Type check, lint and `devvit upload` |
 | `npm run dev` | `devvit playtest` on your test subreddit |
 | `FFMPEG=/path/to/ffmpeg node scripts/brand-assets.mjs docs/community` | Exports the subreddit and app-catalog artwork and the catalog video (run `npm run preview:local` first; needs an ffmpeg with libx264) |
+
+The artwork in `docs/community/` (subreddit banners and icon, app-catalog icon, tile, image and the 12-second `catalog-featuring.mp4` clip) is drawn in code in `src/client/dev/brand.tsx` and `reel.tsx`.
 
 `preview:local` accepts these query parameters:
 - `?reset=1` starts a fresh run.
