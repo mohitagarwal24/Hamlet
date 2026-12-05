@@ -127,7 +127,7 @@ src/server/core/   runs, streaks, leaderboard, daily posts (behind a small Store
 src/server/routes/ /api/* endpoints, scheduler (daily post), moderator menu, install trigger
 src/client/        splash.html (inline feed preview) and game.html (full-screen game)
 scripts/           balance simulation, artwork export and Playwright screenshot helper
-docs/              Devpost write-up, community posts and artwork, README images
+docs/              README banner and screenshots
 ```
 
 ### Commands
@@ -143,7 +143,7 @@ docs/              Devpost write-up, community posts and artwork, README images
 | `npm run dev` | `devvit playtest` on your test subreddit |
 | `FFMPEG=/path/to/ffmpeg node scripts/brand-assets.mjs docs/community` | Exports the subreddit and app-catalog artwork and the catalog video (run `npm run preview:local` first; needs an ffmpeg with libx264) |
 
-The artwork in `docs/community/` (subreddit banners and icon, app-catalog icon, tile, image and the 12-second `catalog-featuring.mp4` clip) is drawn in code in `src/client/dev/brand.tsx` and `reel.tsx`.
+The subreddit and app-catalog artwork (banners, icons, catalog image and a 12-second clip) is drawn in code in `src/client/dev/brand.tsx` and `reel.tsx`. The command above exports it to `docs/community/`; only the banner is kept in the repo.
 
 `preview:local` accepts these query parameters:
 - `?reset=1` starts a fresh run.

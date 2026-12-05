@@ -6,3 +6,8 @@ dist
 
 # Private working notes (submission checklist, progress log)
 notes/
+
+# Private working docs and exported artwork, kept locally only (the README banner stays in the repo)
+docs/submission.md
+docs/community/*
+!docs/community/subreddit-banner.png
