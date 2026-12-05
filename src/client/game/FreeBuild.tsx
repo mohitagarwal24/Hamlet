@@ -3,6 +3,7 @@ import type { GameStateResponse } from '../../shared/api';
 import { generatePuzzle } from '../../shared/game/generate';
 import { INITIAL_VIEW, gameReducer, localPlace, onCellTap } from './gameState';
 import { PlayScreen } from './PlayScreen';
+import { playFinish, playPlacement, playSelect } from './sound';
 
 const freeState = (seed: number): GameStateResponse => {
   const p = generatePuzzle(seed);
@@ -34,8 +35,12 @@ export const FreeBuild = ({ onExit }: { onExit: () => void }) => {
   const build = useCallback(
     (cell: number) => {
       if (!s) return;
+      playPlacement(s, cell);
+      const next = localPlace(s, cell);
       dispatch({ type: 'select', cell });
-      dispatch({ type: 'placeDone', state: localPlace(s, cell) });
+      dispatch({ type: 'placeDone', state: next });
+      // After the last tile's own sound has rung out.
+      if (next.finished) playFinish(null, 0.4);
     },
     [s]
   );
@@ -53,7 +58,10 @@ export const FreeBuild = ({ onExit }: { onExit: () => void }) => {
       onTap={(cell) => {
         const r = onCellTap(view, cell);
         setInspect(r.kind === 'inspect' ? cell : null);
-        if (r.kind === 'select') dispatch({ type: 'select', cell });
+        if (r.kind === 'select') {
+          playSelect();
+          dispatch({ type: 'select', cell });
+        }
         if (r.kind === 'build') build(cell);
       }}
       onBuild={() => view.selected !== null && build(view.selected)}

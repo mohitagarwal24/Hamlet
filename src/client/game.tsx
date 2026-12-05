@@ -2,7 +2,7 @@ import '@fontsource-variable/fraunces';
 import '@fontsource-variable/nunito';
 import './index.css';
 
-import { StrictMode, useState } from 'react';
+import { StrictMode, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { GameStateResponse, ResultsResponse } from '../shared/api';
 import { FreeBuild } from './game/FreeBuild';
@@ -10,6 +10,7 @@ import { JoinButton } from './game/JoinButton';
 import { savePendingTown } from './game/pendingTown';
 import { PlayScreen } from './game/PlayScreen';
 import { ResultsSheet } from './game/ResultsSheet';
+import { playFinish } from './game/sound';
 import { TopTowns } from './game/TopTowns';
 import { useGame } from './game/useGame';
 import { useResults } from './game/useResults';
@@ -120,9 +121,16 @@ const FinishedPanel = ({
   );
 
 export const App = () => {
-  const { view, tap, buildSelected, inspect, setInspect, reload } = useGame();
+  const { view, tap, buildSelected, inspect, setInspect, reload, justFinished } = useGame();
   const s = view.server;
   const { results, error } = useResults(s);
+  const chimed = useRef(false);
+  useEffect(() => {
+    // The medal chime plays once, when the results for a town finished in this visit arrive.
+    if (!justFinished || !results || chimed.current) return;
+    chimed.current = true;
+    playFinish(results.medal);
+  }, [justFinished, results]);
   const [mode, setMode] = useState<'daily' | 'free'>('daily');
   const [showTop, setShowTop] = useState(false);
 
