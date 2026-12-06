@@ -4,6 +4,7 @@ import type {
   CommunityResponse,
   GameStateResponse,
   JoinResponse,
+  LeaderboardResponse,
   PlaceRequest,
   PlaceResponse,
   PreviewResultsRequest,
@@ -22,6 +23,7 @@ export type HamletApi = {
   claim(r: ClaimRequest): Promise<ClaimResponse>;
   community(): Promise<CommunityResponse>;
   join(): Promise<JoinResponse>;
+  leaderboard(): Promise<LeaderboardResponse>;
 };
 
 const request = async <T>(path: string, body?: unknown): Promise<T> => {
@@ -45,4 +47,5 @@ export const httpApi: HamletApi = {
   claim: (r) => request<ClaimResponse>('/api/claim', r),
   community: () => request<CommunityResponse>('/api/community'),
   join: () => request<JoinResponse>('/api/join', {}),
+  leaderboard: () => request<LeaderboardResponse>('/api/leaderboard'),
 };

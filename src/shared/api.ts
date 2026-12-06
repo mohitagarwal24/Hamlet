@@ -4,6 +4,9 @@ import type { Medal, Puzzle, RuleId, TileKind } from './game/types';
 
 export type PlaceFailure = 'not_buildable' | 'stale_turn' | 'finished';
 
+/** A leaderboard row. Tied scores share a rank (1, 2, 2, 4). */
+export type LeaderRow = { rank: number; username: string; score: number; you: boolean };
+
 export type ResultsResponse = {
   day: number;
   score: number;
@@ -17,12 +20,18 @@ export type ResultsResponse = {
   streak: number;
   bestStreak: number;
   yourRank: number | null;
-  top: { username: string; score: number }[];
+  /** The first ten rows of today's leaderboard. */
+  top: LeaderRow[];
   topTowns: { username: string; score: number; placements: number[] }[];
   /** The day's full tile sequence, so the client can draw any town from its placements. */
   tiles: TileKind[];
   nextDayStartsAt: string;
+  /** Whether this player already posted today's town in the comments. */
+  shared: boolean;
 };
+
+/** Today's full leaderboard, up to a limit; your own row is added at the end if you're further down. */
+export type LeaderboardResponse = { players: number; rows: LeaderRow[]; more: number };
 
 export type GameStateResponse = {
   day: number;
@@ -65,7 +74,7 @@ export type SplashResponse = {
   todayPostId: string | null;
 };
 
-/** Whether the player already joined this subreddit through the game. */
+/** Whether the player joined this subreddit through the game (or was sent there to join). */
 export type CommunityResponse = { joined: boolean };
 /** `joined: false` means Reddit didn't subscribe them; the game opens the subreddit instead. */
 export type JoinResponse = { joined: boolean };

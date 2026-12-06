@@ -1,14 +1,39 @@
-import { useEffect } from 'react';
-import type { GameStateResponse, ResultsResponse } from '../../shared/api';
+import { useEffect, useState } from 'react';
+import type { GameStateResponse, LeaderRow, ResultsResponse } from '../../shared/api';
+import { api } from '../lib/api';
+import { showToast } from '../lib/platform';
 import { MiniBoard } from './MiniBoard';
+import { leaderboardLabel, rankLine } from './resultsCopy';
 
 type TopTownsProps = { s: GameStateResponse; results: ResultsResponse; onClose: () => void };
+
+const Row = ({ row }: { row: LeaderRow }) => (
+  <li
+    className="flex items-center justify-between gap-2 rounded-lg px-2 py-1"
+    style={row.you ? { background: 'var(--bg)', boxShadow: 'inset 0 0 0 2px var(--gold)' } : undefined}
+  >
+    <span className="min-w-0 truncate">
+      <b className="inline-block w-7">{row.rank}.</b>u/{row.username}
+      {row.you && (
+        <b className="ml-1.5 text-xs" style={{ color: 'var(--gold-ink)' }}>
+          you
+        </b>
+      )}
+    </span>
+    <b>{row.score}</b>
+  </li>
+);
 
 export const TopTowns = ({ s, results: r, onClose }: TopTownsProps) => {
   const towns = [
     ...r.topTowns.map((t) => ({ name: `u/${t.username}`, score: t.score, placements: t.placements, mayor: false })),
     { name: 'The Mayor', score: r.mayorScore, placements: r.mayorPlacements, mayor: true },
   ];
+  const [full, setFull] = useState<{ rows: LeaderRow[]; more: number } | null>(null);
+  const [loading, setLoading] = useState(false);
+  const rows = full?.rows ?? r.top;
+  const hidden = full ? full.more : r.players - r.top.length;
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
@@ -16,6 +41,18 @@ export const TopTowns = ({ s, results: r, onClose }: TopTownsProps) => {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
+
+  const showAll = async () => {
+    setLoading(true);
+    try {
+      const res = await api.leaderboard();
+      setFull({ rows: res.rows, more: res.more });
+    } catch {
+      showToast('Couldn’t load the leaderboard. Try again in a moment.');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <div
@@ -28,9 +65,14 @@ export const TopTowns = ({ s, results: r, onClose }: TopTownsProps) => {
       }}
     >
       <div className="card anim-slide-up flex max-h-[92dvh] w-full max-w-[460px] flex-col gap-3 overflow-y-auto p-4">
-        <div className="flex items-center justify-between">
-          <h2 className="font-display text-xl font-bold">Today’s finest hamlets</h2>
-          <button type="button" className="btn-quiet px-4" onClick={onClose}>
+        <div className="flex items-start justify-between gap-2">
+          <div>
+            <h2 className="font-display text-xl font-bold">Today’s finest hamlets</h2>
+            <p className="text-xs" style={{ color: 'var(--ink-soft)' }}>
+              The three best towns built on today’s plot, and the Mayor’s.
+            </p>
+          </div>
+          <button type="button" className="btn-quiet shrink-0 px-4" onClick={onClose}>
             Close
           </button>
         </div>
@@ -44,21 +86,35 @@ export const TopTowns = ({ s, results: r, onClose }: TopTownsProps) => {
             </figure>
           ))}
         </div>
-        {r.top.length > 0 && (
-          <ol className="flex flex-col gap-1 text-sm">
-            {r.top.map((row, i) => (
-              <li key={`${row.username}-${i}`} className="flex justify-between rounded-lg px-2 py-1" style={{ background: i % 2 ? 'transparent' : 'var(--bg)' }}>
-                <span>
-                  <b>{i + 1}.</b> u/{row.username}
-                </span>
-                <b>{row.score}</b>
-              </li>
-            ))}
-          </ol>
+
+        {rows.length > 0 && (
+          <section className="flex flex-col gap-1.5" aria-label="Leaderboard">
+            <div className="flex items-baseline gap-1.5">
+              <h3 className="font-display text-base font-bold">Leaderboard</h3>
+              <span className="text-xs font-bold" style={{ color: 'var(--ink-soft)' }}>
+                · {leaderboardLabel(rows.length, r.players, hidden)}
+              </span>
+            </div>
+            <ol className="flex flex-col gap-1 text-sm">
+              {rows.map((row, i) => (
+                <Row key={`${row.username}-${i}`} row={row} />
+              ))}
+            </ol>
+            {!full && hidden > 0 && (
+              <button type="button" className="btn-quiet w-full" disabled={loading} onClick={() => void showAll()}>
+                {loading ? 'Loading…' : `See all ${r.players} players`}
+              </button>
+            )}
+            {full && full.more > 0 && (
+              <p className="text-center text-xs" style={{ color: 'var(--ink-soft)' }}>
+                …and {full.more} more
+              </p>
+            )}
+          </section>
         )}
         {r.yourRank !== null && (
           <p className="text-center text-sm font-bold" style={{ color: 'var(--ink-soft)' }}>
-            You’re #{r.yourRank} of {r.players} today
+            {rankLine(r.yourRank, r.players, rows)}
           </p>
         )}
       </div>

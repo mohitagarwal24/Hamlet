@@ -25,14 +25,17 @@ const SHARE_COPY: Record<'already_shared' | 'not_finished' | 'logged_out', strin
 
 const ResultsActions = ({
   s,
+  shared,
   onTopTowns,
   onFreeBuild,
 }: {
   s: GameStateResponse;
+  /** Already posted today's town: the button shows that instead of offering to post again. */
+  shared: boolean;
   onTopTowns: () => void;
   onFreeBuild: () => void;
 }) => {
-  const [sharing, setSharing] = useState<'idle' | 'busy' | 'done'>('idle');
+  const [sharing, setSharing] = useState<'idle' | 'busy' | 'done'>(shared ? 'done' : 'idle');
 
   const share = async () => {
     setSharing('busy');
@@ -111,7 +114,7 @@ const FinishedPanel = ({
     <ResultsSheet
       results={results}
       loggedIn={s.loggedIn}
-      actions={<ResultsActions s={s} onTopTowns={onTopTowns} onFreeBuild={onFreeBuild} />}
+      actions={<ResultsActions s={s} shared={results.shared} onTopTowns={onTopTowns} onFreeBuild={onFreeBuild} />}
     />
   ) : (
     <div className="card p-4 text-center">

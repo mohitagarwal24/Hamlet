@@ -3,11 +3,13 @@ import type { PuzzleRecord } from '../../shared/game/types';
 import { getPuzzleRecord } from './days';
 import { emptyCells, initialBoard } from '../../shared/game/board';
 import {
+  buildLeaderboard,
   buildPreviewResults,
   buildResults,
   finishRun,
   histogram,
   percentileBeaten,
+  rankEntries,
   recordFinishedRun,
   recordScore,
 } from './leaderboard';
@@ -64,7 +66,8 @@ describe('results', () => {
     const r = await buildResults(store, { record, run, userId: 't2_alice', now: NOW });
     expect(r.players).toBe(1);
     expect(r.percentile).toBeNull();
-    expect(r.top[0]).toEqual({ username: 'alice', score: 40 });
+    expect(r.top[0]).toEqual({ rank: 1, username: 'alice', score: 40, you: true });
+    expect(r.shared).toBe(false);
     expect(r.yourRank).toBe(1);
     expect(r.streak).toBe(1);
     expect(r.mayorScore).toBe(record.mayor.score);
@@ -165,5 +168,49 @@ describe('buildPreviewResults', () => {
     expect(r.results.mayorPlacements).toEqual([]);
     expect(r.results.topTowns).toEqual([]);
     expect(r.results.mayorScore).toBe(record.mayor.score);
+  });
+});
+
+describe('rankEntries', () => {
+  it('puts the best first and gives tied scores the same rank', () => {
+    const ranked = rankEntries([
+      { member: 'a', score: 36 },
+      { member: 'b', score: 38 },
+      { member: 'c', score: 36 },
+      { member: 'd', score: 35 },
+    ]);
+    expect(ranked.map((e) => [e.score, e.rank])).toEqual([
+      [38, 1],
+      [36, 2],
+      [36, 2],
+      [35, 4],
+    ]);
+  });
+});
+
+describe('buildLeaderboard', () => {
+  let store: Store;
+  beforeEach(async () => {
+    store = createMemoryStore();
+    for (let i = 1; i <= 12; i++) {
+      await saveRun(store, `t2_p${i}`, runFor(`p${i}`, 100 - i, [i]));
+      await recordScore(store, 3, `t2_p${i}`, 100 - i);
+    }
+  });
+
+  it('lists everyone, best first, marking your row', async () => {
+    const b = await buildLeaderboard(store, { day: 3, userId: 't2_p5' });
+    expect(b.players).toBe(12);
+    expect(b.rows).toHaveLength(12);
+    expect(b.more).toBe(0);
+    expect(b.rows[0]).toEqual({ rank: 1, username: 'p1', score: 99, you: false });
+    expect(b.rows.filter((r) => r.you).map((r) => r.username)).toEqual(['p5']);
+  });
+
+  it('stops at the limit but always includes your own row', async () => {
+    const b = await buildLeaderboard(store, { day: 3, userId: 't2_p11', limit: 5 });
+    expect(b.rows.map((r) => r.username)).toEqual(['p1', 'p2', 'p3', 'p4', 'p5', 'p11']);
+    expect(b.rows.at(-1)).toEqual({ rank: 11, username: 'p11', score: 89, you: true });
+    expect(b.more).toBe(6);
   });
 });

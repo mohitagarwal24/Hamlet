@@ -1,6 +1,6 @@
 // In-memory stand-in for the Hamlet server, for the local preview only.
 // DEV_FAKE_SCORES fakes a community; it exists only here and never ships.
-import type { GameStateResponse, ResultsResponse, SplashResponse } from '../../shared/api';
+import type { GameStateResponse, LeaderRow, ResultsResponse, SplashResponse } from '../../shared/api';
 import type { HamletApi } from '../lib/httpApi';
 import { applyPlacements, isBuildable } from '../../shared/game/board';
 import { dayNumberFor, nextDayStartsAt } from '../../shared/days';
@@ -28,8 +28,8 @@ const loadPlacements = (): number[] => {
 let placements = loadPlacements();
 
 const rng = mulberry32(day * 7919);
-// ?alone=1 previews a day where nobody else has played yet.
-export const DEV_FAKE_SCORES: number[] = Array.from({ length: params.get('alone') === '1' ? 0 : 40 }, () =>
+// ?alone=1 previews a day where nobody else has played yet; ?players=N sets how many did (default 40).
+export const DEV_FAKE_SCORES: number[] = Array.from({ length: params.get('alone') === '1' ? 0 : Number(params.get('players') ?? 40) }, () =>
   Math.round(mayor.score * (0.4 + rng() * 0.55))
 );
 const fakeTown = greedyPlay(puzzle).placements;
@@ -55,6 +55,17 @@ const state = (): GameStateResponse => ({
   playersToday: DEV_FAKE_SCORES.length,
 });
 
+let shared = params.get('shared') === '1';
+
+/** Everyone, best first, with shared ranks for ties (1, 2, 2, 4), like the server. */
+const board = (score: number, yours: boolean): LeaderRow[] => {
+  const all = [
+    ...DEV_FAKE_SCORES.map((s, i) => ({ username: `villager_${i + 1}`, score: s, you: false })),
+    ...(yours ? [{ username: 'preview_villager', score, you: true }] : []),
+  ].sort((a, b) => b.score - a.score);
+  return all.map((r) => ({ ...r, rank: 1 + all.filter((o) => o.score > r.score).length }));
+};
+
 const results = (score: number, yours: boolean): ResultsResponse => {
   const all = [...DEV_FAKE_SCORES, score];
   const lower = DEV_FAKE_SCORES.filter((s) => s < score).length;
@@ -63,8 +74,7 @@ const results = (score: number, yours: boolean): ResultsResponse => {
   const hi = bucketOf(Math.max(...all));
   const histogram = [];
   for (let b = lo; b <= hi; b += 5) histogram.push({ bucket: b, count: all.filter((s) => bucketOf(s) === b).length });
-  const ranked = [...DEV_FAKE_SCORES.map((s, i) => ({ username: `villager_${i + 1}`, score: s })), ...(yours ? [{ username: 'preview_villager', score }] : [])]
-    .sort((a, b) => b.score - a.score);
+  const ranked = board(score, yours);
   return {
     day,
     score,
@@ -79,9 +89,10 @@ const results = (score: number, yours: boolean): ResultsResponse => {
     bestStreak: yours ? 9 : 0,
     yourRank: yours ? 1 + DEV_FAKE_SCORES.filter((s) => s > score).length : null,
     top: ranked.slice(0, 10),
-    topTowns: ranked.slice(0, 3).map((r) => ({ ...r, placements: r.username === 'preview_villager' ? placements : fakeTown })),
+    topTowns: ranked.slice(0, 3).map((r) => ({ username: r.username, score: r.score, placements: r.you ? placements : fakeTown })),
     tiles: puzzle.tiles,
     nextDayStartsAt: nextDayStartsAt(new Date()).toISOString(),
+    shared: yours && shared,
   };
 };
 
@@ -118,7 +129,11 @@ export const httpApi: HamletApi = {
       streak: loggedIn ? 4 : 0,
       todayPostId: params.get('old') === '1' ? 't3_today' : null,
     }),
-  share: () => delay({ ok: true }),
+  share: () => {
+    if (shared) return delay({ ok: false, reason: 'already_shared' });
+    shared = true;
+    return delay({ ok: true });
+  },
   claim: ({ placements: p }) => {
     if (placements.length === 0) {
       placements = p;
@@ -130,7 +145,16 @@ export const httpApi: HamletApi = {
   community: () => delay({ joined: joined || params.get('member') === '1' }),
   // ?joinFails=1 acts like an unapproved app: Reddit won't subscribe anyone but the owner.
   join: () => {
-    joined = params.get('joinFails') !== '1';
-    return delay({ joined });
+    // Like the server, the tap is remembered either way.
+    const subscribed = params.get('joinFails') !== '1';
+    joined = true;
+    return delay({ joined: subscribed });
+  },
+  leaderboard: () => {
+    const all = board(currentScore(), loggedIn && finished());
+    const limit = 100;
+    const shown = all.slice(0, limit);
+    const you = all.slice(limit).find((r) => r.you);
+    return delay({ players: all.length, rows: you ? [...shown, you] : shown, more: all.length - shown.length - (you ? 1 : 0) });
   },
 };

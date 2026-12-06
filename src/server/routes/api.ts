@@ -12,6 +12,7 @@ import type {
   PreviewResultsRequest,
   ResultsResponse,
   JoinResponse,
+  LeaderboardResponse,
   ShareResponse,
   SplashResponse,
 } from '../../shared/api';
@@ -22,7 +23,7 @@ import { applyPlacements } from '../../shared/game/board';
 import type { PuzzleRecord } from '../../shared/game/types';
 import { hasJoined, joinSubreddit } from '../core/community';
 import { getPuzzleRecord, resolveDayForPost } from '../core/days';
-import { buildPreviewResults, buildResults, recordFinishedRun } from '../core/leaderboard';
+import { buildLeaderboard, buildPreviewResults, buildResults, recordFinishedRun } from '../core/leaderboard';
 import { claimRun, getRun, placeTile } from '../core/runs';
 import { RETENTION_SECONDS, sharedKey } from '../core/keys';
 import { isCommentId, postDeps } from '../core/postDeps';
@@ -112,6 +113,19 @@ api.get('/results', async (c) => {
   } catch (error) {
     console.error('GET /api/results failed', error);
     return fail(c, 500, 'Could not load results');
+  }
+});
+
+/** Everyone who played this post's day, for "See all players" under Top towns. */
+api.get('/leaderboard', async (c) => {
+  try {
+    const record = await recordForPost(new Date());
+    if (!record) return fail(c, 400, 'postId missing from context');
+    const { userId } = await currentUser();
+    return c.json<LeaderboardResponse>(await buildLeaderboard(store, { day: record.day, userId }));
+  } catch (error) {
+    console.error('GET /api/leaderboard failed', error);
+    return fail(c, 500, 'Could not load the leaderboard');
   }
 });
 

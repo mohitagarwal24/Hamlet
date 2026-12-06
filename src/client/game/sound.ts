@@ -2,14 +2,15 @@ import type { GameStateResponse } from '../../shared/api';
 import { previewPlacement } from '../../shared/game/score';
 import type { Medal } from '../../shared/game/types';
 import { boardOf, currentTile } from './gameState';
-import { BAR_SECONDS, BEAT_SECONDS, barEvents } from './music';
-import type { MusicEvent } from './music';
+import { GALLIARD } from './music';
+import type { MusicEvent, Tune } from './music';
 import { EFFECTS_KEY, FINISH_CHORD, MUSIC_KEY, buildNotes, finishNotes, midiToHz, readPref, writePref } from './soundNotes';
 
 /**
  * Sound effects and background music, made in code with Web Audio (no sound files). Both are on by
- * default, kept quiet, and remembered per device when turned off. Nothing plays before the player's
- * first tap (browsers require it). Sound must never break the game, so every failure is silent.
+ * default, kept quiet, and remembered per device when turned off. Music tries to start as the game
+ * opens; where the browser forbids sound before a tap, it starts on the first one. Sound must never
+ * break the game, so every failure is silent.
  */
 
 type Graph = { ctx: AudioContext; out: GainNode };
@@ -162,7 +163,90 @@ export const setEffectsOn = (on: boolean) => {
 
 // ---- Background music ----
 
-type Player = { bus: GainNode; chain: AudioNode[]; timer: ReturnType<typeof setInterval>; nextBar: number; bar: number; melody: number };
+/** The tune that plays. MEADOW (in music.ts) is the earlier, marimba one. */
+const TUNE: Tune = GALLIARD;
+const BAR_SECONDS = TUNE.beatSeconds * TUNE.beatsPerBar;
+
+/** A plucked string: a bright sawtooth whose tone darkens as it fades, like a lute. */
+const pluck = (ctx: AudioContext, dest: AudioNode, note: number, at: number, peak: number, length: number) => {
+  const osc = ctx.createOscillator();
+  const tone = ctx.createBiquadFilter();
+  const gain = ctx.createGain();
+  const ring = Math.min(length, 1.8);
+  osc.type = 'sawtooth';
+  osc.frequency.value = midiToHz(note);
+  tone.type = 'lowpass';
+  tone.frequency.setValueAtTime(2600, at);
+  tone.frequency.exponentialRampToValueAtTime(380, at + 0.35);
+  gain.gain.setValueAtTime(0.0001, at);
+  gain.gain.exponentialRampToValueAtTime(peak, at + 0.004);
+  gain.gain.exponentialRampToValueAtTime(0.0001, at + ring);
+  osc.connect(tone).connect(gain).connect(dest);
+  osc.start(at);
+  osc.stop(at + ring + 0.05);
+};
+
+/** A recorder: a soft, breathy tone that swells in, with a gentle vibrato once the note settles. */
+const blow = (ctx: AudioContext, dest: AudioNode, note: number, at: number, peak: number, length: number) => {
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  const lfo = ctx.createOscillator();
+  const depth = ctx.createGain();
+  const freq = midiToHz(note);
+  const end = at + length;
+  osc.type = 'triangle';
+  osc.frequency.value = freq;
+  lfo.frequency.value = 5;
+  depth.gain.setValueAtTime(0, at);
+  depth.gain.linearRampToValueAtTime(freq * 0.005, at + Math.min(0.35, length));
+  lfo.connect(depth).connect(osc.frequency);
+  gain.gain.setValueAtTime(0.0001, at);
+  gain.gain.linearRampToValueAtTime(peak, at + 0.05);
+  gain.gain.setValueAtTime(peak, Math.max(at + 0.05, end - 0.08));
+  gain.gain.linearRampToValueAtTime(0.0001, end);
+  osc.connect(gain).connect(dest);
+  osc.start(at);
+  lfo.start(at);
+  osc.stop(end + 0.02);
+  lfo.stop(end + 0.02);
+};
+
+let noise: AudioBuffer | null = null;
+
+/** A tabor: a soft, low drum tap (a burst of filtered noise over a short thump). */
+const tap = (ctx: AudioContext, dest: AudioNode, at: number) => {
+  if (!noise || noise.sampleRate !== ctx.sampleRate) {
+    noise = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.3), ctx.sampleRate);
+    const data = noise.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  }
+  const src = ctx.createBufferSource();
+  src.buffer = noise;
+  const band = ctx.createBiquadFilter();
+  band.type = 'bandpass';
+  band.frequency.value = 170;
+  band.Q.value = 1.4;
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(0.0001, at);
+  gain.gain.exponentialRampToValueAtTime(0.5, at + 0.003);
+  gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.2);
+  src.connect(band).connect(gain).connect(dest);
+  src.start(at);
+  src.stop(at + 0.25);
+
+  const thump = ctx.createOscillator();
+  const body = ctx.createGain();
+  thump.frequency.setValueAtTime(120, at);
+  thump.frequency.exponentialRampToValueAtTime(60, at + 0.12);
+  body.gain.setValueAtTime(0.0001, at);
+  body.gain.exponentialRampToValueAtTime(0.06, at + 0.004);
+  body.gain.exponentialRampToValueAtTime(0.0001, at + 0.16);
+  thump.connect(body).connect(dest);
+  thump.start(at);
+  thump.stop(at + 0.2);
+};
+
+type Player = { bus: GainNode; chain: AudioNode[]; timer: ReturnType<typeof setInterval>; nextBar: number; bar: number; state: number };
 
 let player: Player | null = null;
 
@@ -170,10 +254,23 @@ let player: Player | null = null;
 const MUSIC_LEVEL = 0.5;
 
 const playEvent = (g: Graph, dest: AudioNode, e: MusicEvent, at: number) => {
-  const length = e.beats * BEAT_SECONDS;
-  if (e.voice === 'pad') swell(g.ctx, dest, e.note, at, 0.03, length, 1.2);
-  else if (e.voice === 'bass') strike(g.ctx, dest, WOOD, e.note, at, 0.12, length);
-  else strike(g.ctx, dest, WOOD, e.note, at, 0.07, length);
+  const length = e.beats * TUNE.beatSeconds;
+  // A little looseness in time and touch, as a player would have.
+  const feel = 0.85 + Math.random() * 0.3;
+  switch (e.voice) {
+    case 'pad':
+      return swell(g.ctx, dest, e.note, at, 0.03, length, 1.2);
+    case 'bass':
+      return strike(g.ctx, dest, WOOD, e.note, at, 0.12, length);
+    case 'bell':
+      return strike(g.ctx, dest, WOOD, e.note, at, 0.07, length);
+    case 'lute':
+      return pluck(g.ctx, dest, e.note, at + Math.random() * 0.012, (e.beat === 0 ? 0.075 : 0.05) * feel, length);
+    case 'recorder':
+      return blow(g.ctx, dest, e.note, at, 0.065, length);
+    case 'tabor':
+      return tap(g.ctx, dest, at);
+  }
 };
 
 /** Schedules whole bars a little ahead of time, so the timing stays steady even if the page is busy. */
@@ -181,9 +278,9 @@ const fill = (g: Graph, p: Player) => {
   const now = g.ctx.currentTime;
   if (p.nextBar < now) p.nextBar = now + 0.05;
   while (p.nextBar < now + 0.8) {
-    const { events, melody } = barEvents(p.bar, Math.random, p.melody);
-    for (const e of events) playEvent(g, p.bus, e, p.nextBar + e.beat * BEAT_SECONDS);
-    p.melody = melody;
+    const { events, state } = TUNE.bar(p.bar, Math.random, p.state);
+    for (const e of events) playEvent(g, p.bus, e, p.nextBar + e.beat * TUNE.beatSeconds);
+    p.state = state;
     p.bar += 1;
     p.nextBar += BAR_SECONDS;
   }
@@ -198,14 +295,14 @@ export const startMusic = () => {
     const bus = ctx.createGain();
     const tone = ctx.createBiquadFilter();
     tone.type = 'lowpass';
-    tone.frequency.value = 2200;
-    // A soft echo gives the bells some room.
+    tone.frequency.value = TUNE.brightness;
+    // A soft echo gives the instruments some room.
     const echo = ctx.createDelay(1);
-    echo.delayTime.value = BEAT_SECONDS * 0.75;
+    echo.delayTime.value = TUNE.beatSeconds * TUNE.echoBeats;
     const feedback = ctx.createGain();
-    feedback.gain.value = 0.25;
+    feedback.gain.value = 0.22;
     const wet = ctx.createGain();
-    wet.gain.value = 0.2;
+    wet.gain.value = 0.18;
     bus.connect(tone);
     tone.connect(g.out);
     tone.connect(echo);
@@ -217,7 +314,7 @@ export const startMusic = () => {
     const now = ctx.currentTime;
     bus.gain.setValueAtTime(0.0001, now);
     bus.gain.linearRampToValueAtTime(MUSIC_LEVEL, now + 2);
-    const p: Player = { bus, chain: [tone, echo, feedback, wet], timer: setInterval(() => fill(g, p), 250), nextBar: now + 0.1, bar: 0, melody: 2 };
+    const p: Player = { bus, chain: [tone, echo, feedback, wet], timer: setInterval(() => fill(g, p), 250), nextBar: now + 0.1, bar: 0, state: 2 };
     player = p;
     fill(g, p);
   } catch {
@@ -261,20 +358,27 @@ export const setMusicOn = (on: boolean) => {
 
 let armed = false;
 
+const WAKE_EVENTS = ['pointerup', 'touchend', 'click', 'keydown'];
+
 /**
- * Starts the music on the player's first tap or key press, and pauses it while the game is hidden
- * (app in the background, tab switched), picking up again when it comes back.
+ * Starts the music as the game opens. Where the browser forbids sound before a tap (most desktop
+ * browsers, iPhones), it waits silently and starts on the first tap or key press instead. It pauses
+ * while the game is hidden (app in the background, tab switched) and picks up when it comes back.
  */
 export const armMusic = () => {
   if (armed || typeof window === 'undefined') return;
   armed = true;
-  const first = () => {
-    window.removeEventListener('click', first, true);
-    window.removeEventListener('keydown', first, true);
-    if (musicOn()) startMusic();
+  if (musicOn()) startMusic();
+  const wake = () => {
+    if (musicOn()) {
+      startMusic();
+      ensureGraph();
+    }
+    if (!musicOn() || graph?.ctx.state === 'running') {
+      for (const type of WAKE_EVENTS) window.removeEventListener(type, wake, true);
+    }
   };
-  window.addEventListener('click', first, true);
-  window.addEventListener('keydown', first, true);
+  for (const type of WAKE_EVENTS) window.addEventListener(type, wake, true);
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) stopMusic();
     else if (graph && musicOn()) startMusic();

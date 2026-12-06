@@ -148,6 +148,16 @@ describe('POST /share', () => {
     expect(await second.json()).toEqual({ ok: false, reason: 'already_shared' });
     expect(h.submitComment.mock.calls.filter(([o]) => o.runAs === 'USER')).toHaveLength(1);
   });
+
+  it('tells the results card the town is already shared, so it doesn’t offer to post again', async () => {
+    const { town } = await setup();
+    for (const [turn, cell] of town.entries()) await api.request('/place', json({ cell, turn }));
+    const before: ResultsResponse = await (await api.request('/results')).json();
+    expect(before.shared).toBe(false);
+    await api.request('/share', json({}));
+    const after: ResultsResponse = await (await api.request('/results')).json();
+    expect(after.shared).toBe(true);
+  });
 });
 
 describe('joining the subreddit', () => {
@@ -162,10 +172,10 @@ describe('joining the subreddit', () => {
     expect(await joined()).toEqual({ joined: true });
   });
 
-  it('reports not joined when Reddit refuses, so the game can open the subreddit instead', async () => {
+  it('reports not joined when Reddit refuses, so the game can open the subreddit, and remembers the tap', async () => {
     h.subscribeToCurrentSubreddit.mockRejectedValueOnce(new Error('permission not granted'));
     expect(await (await api.request('/join', json({}))).json()).toEqual({ joined: false });
-    expect(await joined()).toEqual({ joined: false });
+    expect(await joined()).toEqual({ joined: true });
   });
 
   it('never subscribes a logged-out visitor', async () => {

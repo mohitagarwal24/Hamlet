@@ -22,12 +22,14 @@ describe('joinSubreddit', () => {
     expect(expiresIn).toBeLessThanOrEqual(RETENTION_SECONDS * 1000);
   });
 
-  it('records nothing when subscribing fails', async () => {
+  it('reports a refused subscribe, but remembers the tap so the button shows Joined afterwards', async () => {
     const store = createMemoryStore();
     const refused = async () => {
       throw new Error('permission not granted');
     };
-    expect(await joinSubreddit(store, 't2_bob', refused)).toBe(false);
     expect(await hasJoined(store, 't2_bob')).toBe(false);
+    expect(await joinSubreddit(store, 't2_bob', refused)).toBe(false);
+    expect(await store.get(joinedKey('t2_bob'))).toBe('opened');
+    expect(await hasJoined(store, 't2_bob')).toBe(true);
   });
 });

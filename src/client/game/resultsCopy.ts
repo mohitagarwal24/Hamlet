@@ -28,3 +28,13 @@ export const coachStep = (a: { done: boolean; selected: boolean; placed: number 
   if (a.done || a.placed > 0) return null;
   return a.selected ? 'confirm' : 'tap';
 };
+
+/** "You're #2 of 4 today", or "tied for #2" when someone else on the list has the same score. */
+export const rankLine = (rank: number, players: number, rows: { rank: number }[]): string => {
+  const tied = rows.filter((r) => r.rank === rank).length > 1;
+  return `You’re ${tied ? 'tied for ' : ''}#${rank} of ${players} today`;
+};
+
+/** Says whether the list is everyone or only the top of it. */
+export const leaderboardLabel = (shown: number, players: number, hidden: number): string =>
+  hidden > 0 ? `top ${shown} of ${players}` : `all ${players} ${players === 1 ? 'player' : 'players'}`;
