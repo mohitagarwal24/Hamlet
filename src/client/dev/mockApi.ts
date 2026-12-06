@@ -9,6 +9,7 @@ import { greedyPlay, solveMayor } from '../../shared/game/mayor';
 import { medalFor } from '../../shared/game/medals';
 import { mulberry32 } from '../../shared/game/rng';
 import { scoreBoard } from '../../shared/game/score';
+import type { Medal } from '../../shared/game/types';
 
 const params = new URLSearchParams(window.location.search);
 const loggedIn = params.get('loggedOut') !== '1';
@@ -33,6 +34,9 @@ export const DEV_FAKE_SCORES: number[] = Array.from({ length: params.get('alone'
   Math.round(mayor.score * (0.4 + rng() * 0.55))
 );
 const fakeTown = greedyPlay(puzzle).placements;
+// ?medal=gold (none, bronze, silver, gold, mayor) previews the splash badge for any medal.
+const MEDALS: Medal[] = ['none', 'bronze', 'silver', 'gold', 'mayor'];
+const splashMedal = MEDALS.find((m) => m === params.get('medal'));
 
 const delay = <T>(value: T): Promise<T> => new Promise((r) => setTimeout(() => r(value), 120));
 const finished = () => placements.length === puzzle.tiles.length;
@@ -125,7 +129,7 @@ export const httpApi: HamletApi = {
       rule: puzzle.rule,
       terrain: puzzle.terrain,
       playersToday: DEV_FAKE_SCORES.length,
-      played: loggedIn && finished() ? { score: currentScore(), medal: medalFor(currentScore(), mayor.score) } : null,
+      played: loggedIn && finished() ? { score: currentScore(), medal: splashMedal ?? medalFor(currentScore(), mayor.score) } : null,
       streak: loggedIn ? 4 : 0,
       todayPostId: params.get('old') === '1' ? 't3_today' : null,
     }),

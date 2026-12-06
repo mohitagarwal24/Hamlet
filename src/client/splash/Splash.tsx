@@ -3,6 +3,7 @@ import type { MouseEvent } from 'react';
 import type { SplashResponse } from '../../shared/api';
 import { LAUNCH_DATE_UTC } from '../../shared/days';
 import { RULES } from '../../shared/game/rulesOfDay';
+import { MedalBadge } from '../game/MedalBadge';
 import { MiniBoard } from '../game/MiniBoard';
 import { SunIcon } from '../game/RuleChip';
 import { medalLabel } from '../game/resultsCopy';
@@ -62,7 +63,29 @@ export const Splash = () => {
       <div className="flex items-center gap-3">
         <MiniBoard terrain={data?.terrain ?? []} size={boardSize} label="Today’s empty plot" />
         <div className="min-w-0 flex-1">
-          {data ? (
+          {played ? (
+            // Once today's town is built, the card shows how it went: the medal from the results card.
+            <div className="flex items-center gap-2">
+              <span className="anim-pop shrink-0">
+                <MedalBadge medal={played.medal} size={52} />
+              </span>
+              <div className="min-w-0">
+                <p className="font-display text-3xl font-bold leading-none">
+                  {played.score}
+                  <span className="ml-1 text-sm font-bold" style={{ color: 'var(--ink-soft)' }}>
+                    pts
+                  </span>
+                </p>
+                <p className="text-sm font-extrabold leading-tight" style={{ color: 'var(--accent)' }}>
+                  {played.medal === 'none'
+                    ? 'Today’s town is built'
+                    : played.medal === 'mayor'
+                      ? medalLabel(played.medal)
+                      : `${medalLabel(played.medal)} medal`}
+                </p>
+              </div>
+            </div>
+          ) : data ? (
             <>
               <p className="flex items-center gap-1.5 font-display text-lg font-bold leading-tight">
                 <SunIcon size={18} /> {RULES[data.rule].name}
@@ -82,7 +105,7 @@ export const Splash = () => {
 
       <button type="button" className="btn-primary w-full px-4" onClick={open}>
         {played
-          ? `Your town: ${played.score}${played.medal === 'none' ? '' : ` · ${medalLabel(played.medal)}`} — See results`
+          ? 'See your results'
           : data && !data.isToday
             ? `Play Day ${data.day}`
             : 'Build today’s hamlet'}

@@ -82,12 +82,13 @@ This means every day has a real target, even if you're the first person to play.
 
 - **One shared puzzle a day.** A new Hamlet post appears automatically every day at 00:00 UTC.
 - **Results compared with everyone who played today:** your percentile, a chart of all scores, and your rank.
-- **Top towns:** look at the three best towns of the day and the Mayor's town.
-- **Share my town:** one tap on the results card posts a Wordle-style emoji grid of your town from your account, as a reply under the app's pinned "Share your hamlet here" comment. The caption under the button says which account it posts as, and nothing is posted unless you tap it (Devvit's rules don't allow posting automatically).
+- **Top towns:** look at the three best towns of the day and the Mayor's town, above the day's leaderboard. Tied scores share a rank, your row is highlighted, and **See all players** loads everyone.
+- **Your medal in the feed:** once you've played, the day's post in your feed shows your medal and score.
+- **Share my town:** one tap on the results card posts a Wordle-style emoji grid of your town from your account, as a reply under the app's pinned "Share your hamlet here" comment. The caption under the button says which account it posts as, and nothing is posted unless you tap it (Devvit's rules don't allow posting automatically). Once you've shared, the button stays greyed out.
 - **Streaks:** play on consecutive days to build one.
-- **Join the subreddit:** a separate **Join** button on the results card subscribes you to the subreddit, only when you tap it. Until Reddit approves the app, it opens the subreddit instead so you can tap Join there.
+- **Join the subreddit:** a separate **Join** button on the results card subscribes you to the subreddit, only when you tap it. Until Reddit approves the app, it opens the subreddit instead so you can tap Join there. After that, the button shows a greyed-out **Joined**. (Reddit doesn't tell apps who is already a member, so someone who joined another way sees **Join** until they tap it.)
 - **Logged-out players can play** a practice run. If they log in after finishing, their town is saved and counts for their streak, but it isn't ranked (they could see the whole tile sequence).
-- **Sound and music:** made in code (no audio files). Building plays a soft wooden tap that rises with the points a tile gains (a low pair for a loss), and the finished town gets a bell chime that grows with your medal. A slow, gentle tune plays underneath, never quite the same twice. Both start after your first tap.
+- **Sound and music:** made in code (no audio files). Building plays a soft wooden tap that rises with the points a tile gains (a low pair for a loss), and the finished town gets a bell chime that grows with your medal. A slow, gentle tune plays underneath, never quite the same twice. The music starts as the game opens, or on your first tap where the browser or app needs one.
 - **Free build:** unscored building on a random plot. Open it before your first tile of the day ("Try Free build first") or after you finish the daily.
 
 ## For moderators
@@ -102,7 +103,7 @@ Hamlet has no settings to configure and uses no outside services.
 
 ## Data and privacy
 
-- For each player, Hamlet stores their Reddit user id and username, their placements and score for each day, their streak, and whether they joined the subreddit from the game.
+- For each player, Hamlet stores their Reddit user id and username, their placements and score for each day, their streak, whether they shared their town, and whether they joined the subreddit from the game.
 - Player data expires automatically 30 days after it was last updated. Each day's leaderboard expires 30 days after that day.
 - When a Hamlet post is deleted, everything Hamlet stored about that post is removed.
 - Hamlet only comments from a player's account when they tap **Share my town in the comments** (the caption under the button names the account), and only subscribes them when they tap **Join**.
